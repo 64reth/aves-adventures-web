@@ -1,0 +1,427 @@
+.trail-open,
+.trail-book button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font:
+    800 16px/1.15 "Baloo 2",
+    sans-serif;
+  color: #60223d;
+  background: #fff3d0;
+  border: 2px solid #70394b;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 -4px #f6ce8c,
+    0 3px #632a3a77;
+  padding: 7px 13px;
+  min-height: 44px;
+  min-width: 44px;
+}
+.trail-open {
+  background: #a32550;
+  color: white;
+  box-shadow:
+    inset 0 -4px #77183b,
+    0 3px #632a3a77;
+}
+.trail-sr {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.trail-book {
+  font:
+    700 18px/1.25 "Baloo 2",
+    sans-serif;
+  text-align: center;
+  color: #56253f;
+  max-height: 94dvh;
+  max-width: 95vw;
+  width: min(470px, 95vw);
+  box-sizing: border-box;
+  border: 4px solid #6b3449;
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 5px #efb97b,
+    0 5px #b56b50;
+  background:
+    repeating-linear-gradient(transparent 0 28px, #eac89044 28px 29px), #fff6db;
+  padding: 20px 18px;
+  overscroll-behavior: contain;
+}
+.trail-book::backdrop {
+  background: #341932aa;
+  backdrop-filter: blur(3px);
+}
+.trail-book h2,
+.trail-book h3 {
+  font:
+    800 26px/1.1 "Baloo 2",
+    sans-serif;
+  color: #962446;
+  margin: 8px auto 16px;
+}
+.trail-book h2 {
+  padding-inline: 28px;
+}
+.trail-book h3 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.trail-book p {
+  margin: 10px 0;
+}
+.trail-book .fold {
+  padding: 0;
+}
+.trail-host,
+.tiny-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.trail-host {
+  text-align: left;
+  background: #ffdfa4;
+  border-radius: 20px;
+  padding: 0 12px;
+}
+.trail-host img {
+  width: 65px;
+  height: 72px;
+  object-fit: contain;
+}
+.trail-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.trail-list button {
+  padding: 8px 10px 12px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 16px;
+  font-weight: 700;
+}
+.trail-list img {
+  width: 70px;
+  height: 72px;
+  object-fit: contain;
+}
+.trail-list b {
+  display: block;
+  color: #972749;
+  margin-bottom: 3px;
+  font:
+    800 19px/1 "Baloo 2",
+    sans-serif;
+}
+.trail-stamps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  margin: 16px auto;
+}
+.trail-stamps li {
+  position: relative;
+  background: #fce4af;
+  border: 2px dashed #8c5964;
+  border-radius: 10px;
+  padding: 3px;
+}
+.trail-stamps img {
+  object-fit: contain;
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+.trail-stamps svg {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  border-radius: 50%;
+  background: #116757;
+  color: white;
+}
+.trail-stamps [aria-current] {
+  border: 2px solid #9c2548;
+  background: #ffaab9;
+}
+.trail-book .trail-primary {
+  display: flex;
+  margin: 15px auto 10px;
+  background: #972149;
+  box-shadow:
+    inset 0 -4px #781a3c,
+    0 3px #632a3a77;
+  color: white;
+}
+.trail-book .trail-stop {
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+.trail-book button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.trail-book button:is(:focus-visible, :enabled:hover),
+.trail-open:focus-visible {
+  outline: 3px solid #125b6c;
+  outline-offset: 2px;
+}
+.tiny-scene img {
+  width: 40%;
+  height: 116px;
+  object-fit: contain;
+}
+.tiny-card {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: white;
+  border: 5px dashed #ba4860;
+  border-radius: 15px;
+}
+.sticker-sheet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.sticker-sheet button,
+.sticker-sheet span {
+  min-height: 62px;
+  padding: 3px;
+  border-radius: 12px;
+}
+.sticker-sheet img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.stamp-inks,
+.story-wheels {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.stamp-inks button {
+  padding: 4px;
+}
+.stamp-inks img {
+  width: 32px;
+  height: 34px;
+  object-fit: contain;
+}
+.stamp-inks [aria-pressed="true"] {
+  background: #ffc285;
+  outline: 3px solid #86214f;
+}
+@media (max-width: 450px), (max-height: 480px) {
+  .trail-open {
+    font-size: 15px;
+    padding: 6px 8px;
+  }
+  .trail-book {
+    font-size: 16px;
+    padding: 14px 12px;
+  }
+  .trail-book h2 {
+    font-size: 22px;
+    margin: 12px auto 18px;
+  }
+  .trail-list img {
+    width: 50px;
+    height: 58px;
+  }
+  .trail-list button {
+    font-size: 15px;
+  }
+  .trail-list b {
+    font-size: 17px;
+  }
+  .story-wheels button {
+    font-size: 15px;
+    padding: 5px 8px;
+  }
+}
+.workshop {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.workshop p {
+  margin: 0 0 5px;
+  text-align: center;
+}
+.story-talk .work-frame .story-medal {
+  grid-row: auto;
+  width: 100%;
+  margin: auto;
+}
+.story-talk .work-frame {
+  gap: 7px 13px;
+  grid-template-columns: 146px 1fr;
+}
+.workshop .ingredient-rack {
+  display: grid;
+  grid-template-columns: 85px 44px minmax(0, 1fr) 44px;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+}
+.ingredient-rack b {
+  font-size: 16px;
+  text-align: left;
+}
+.ingredient-strip {
+  display: flex;
+  overflow-x: auto;
+  gap: 5px;
+  padding: 5px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.ingredient-strip button {
+  white-space: nowrap;
+  scroll-snap-align: start;
+  scroll-margin-left: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.ingredient-strip span {
+  display: inline-block;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #68263c;
+}
+.ingredient-rack button[aria-pressed="true"] {
+  background: #942143;
+  color: white;
+}
+.ingredient-rack > button {
+  padding: 1px;
+}
+.workshop .story-choices {
+  justify-content: center;
+  margin-top: 8px;
+}
+.workshop .story-choices button:disabled {
+  background: #e7c5a7;
+  color: #663951;
+}
+@media (max-width: 600px) {
+  .story-talk .work-frame {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+  .workshop .ingredient-rack {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  .ingredient-rack b {
+    grid-column: 1/-1;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .workshop p {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .work-frame .story-script h2 {
+    font-size: 19px;
+  }
+}
+@media (max-height: 540px) {
+  .story-talk .work-frame {
+    display: grid;
+    grid-template-columns: minmax(100px, 24%) minmax(0, 1fr);
+    gap: 5px;
+  }
+  .work-frame .workshop {
+    grid-column: 2;
+    grid-row: 1/3;
+    padding-right: 20px;
+  }
+  .workshop .ingredient-rack {
+    grid-template-columns: 62px 44px minmax(0, 1fr) 44px;
+  }
+  .ingredient-rack b {
+    grid-column: auto;
+    font-size: 13px;
+  }
+  .work-frame .story-script {
+    padding: 0;
+  }
+  .work-frame .story-script h2 {
+    font-size: 18px;
+  }
+  .workshop p {
+    font-size: 14px;
+    line-height: 1;
+  }
+}
+
+/* Light the book once without moving its touch target or stealing focus. */
+.trail-open[data-invite] {
+  position: relative;
+}
+.trail-glint {
+  pointer-events: none;
+  position: absolute;
+  top: -5px;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  background: #ffdb68;
+  clip-path: polygon(
+    50% 0,
+    64% 36%,
+    100% 50%,
+    64% 64%,
+    50% 100%,
+    36% 64%,
+    0 50%,
+    36% 36%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail-glint {
+    animation: trail-glimmer 2.4s 1s both;
+  }
+  .trail-open[data-invite] svg {
+    animation: trail-bookmark 1.4s 1.1s both;
+  }
+}
+@keyframes trail-glimmer {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  28%,
+  65% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@keyframes trail-bookmark {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: rotate(-9deg) scale(1.12);
+    color: #ffe18a;
+  }
+}

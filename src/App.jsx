@@ -1,111 +1,169 @@
-import { useEffect, useState } from "react";
-import Home from "./pages/Home";
-import Books from "./pages/Books";
-import Adventures from "./pages/Adventures";
-import Characters from "./pages/Characters";
-import Shop from "./pages/Shop";
-import AboutAuthor from "./pages/AboutAuthor";
-import MusicToggle from "./components/MusicToggle";
-import "./App.css";
-
-const navItems = [
-  { id: "home", label: "Home" },
-  { id: "books", label: "Books" },
-  { id: "adventures", label: "Adventures" },
-  { id: "characters", label: "Characters" },
-  { id: "shop", label: "Shop" },
-  { id: "about-author", label: "About the Author" },
-];
-
-const pageMusic = {
-  home: "ave-love.mp3",
-  books: "rainbow-pocket.mp3",
-  adventures: "bubblegum-banger.mp3",
-  characters: "flower-confetti.mp3",
-  shop: "cream-soda.mp3",
-  "about-author": "star-confetti.mp3",
+import "./rooms.css";
+import React, { useState, useEffect, lazy, Suspense } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import "@fontsource/baloo-2/latin-700.css";
+import "@fontsource/baloo-2/latin-800.css";
+import "@fontsource/baloo-2/latin-400.css";
+import TrailBook, { useTrail } from "./TrailBook";
+import World from "./World";
+import { doorstep, isStreet } from "./village";
+import Library from "./Library";
+import { books } from "./catalog";
+import { playMusic, stopMusic, playSound, setSound } from "./utils/audio";
+import "./world.css";
+import Wayfinder from "./Wayfinder";
+import { games } from "./games/lineup";
+const Arcade = lazy(() => import("./Arcade"));
+const Rooms = lazy(() => import("./Rooms"));
+const here = () => location.pathname.replace(/\/$/, "") || "/";
+const links = {
+  "/": "Adventure Square",
+  "/lane": "Village Lane",
+  "/books": "Storybook Shop",
+  "/author": "Author’s Studio",
+  "/links": "Village Post Office",
+  "/bakery": "Lola’s Bakery",
+  "/lab": "Adam’s Laboratory",
+  "/cafe": "Boba’s Café",
+  "/notice": "Village Noticeboard",
 };
-
 export default function App() {
-  const [activePage, setActivePage] = useState(() => {
-    const savedPage = localStorage.getItem("aves-active-page");
-    return navItems.some((item) => item.id === savedPage) ? savedPage : "home";
+  const [route, change] = useState(here);
+  const path = route === "/games" ? "/arcade" : route;
+  const journal = useTrail(path);
+  const room = ["/bakery", "/lab", "/cafe", "/author", "/links"].includes(path);
+  const arcade = path === "/arcade" || path.startsWith("/arcade/");
+  const gameId = arcade
+    ? games.find((g) => g.gameId === path.split("/")[2])?.gameId
+    : undefined;
+  const [sound, toggle] = useState(() => {
+    try {
+      return localStorage.getItem("ave-sound") === "yes";
+    } catch {
+      return false;
+    }
   });
+  const [started, start] = useState(false);
+  const [streetVisit, enterStreet] = useState(0);
+  function cross(to) {
+    // Walking is a single history entry. Browser Back still leaves a building.
+    history.replaceState({}, "", to);
+    change(to);
+  }
+  function go(to, fast = false) {
+    const from = here();
+    if (!fast && doorstep(to)?.district === from)
+      history.replaceState({ door: to }, "", from);
+    if (isStreet(to)) enterStreet((v) => v + 1);
 
-  const [menuOpen, setMenuOpen] = useState(false);
-
+    const state =
+      !fast && doorstep(from)?.district === to ? { door: from } : {};
+    if (to !== from) history.pushState(state, "", to);
+    else history.replaceState(state, "", to);
+    change(to);
+  }
   useEffect(() => {
-    localStorage.setItem("aves-active-page", activePage);
-    setMenuOpen(false);
-  }, [activePage]);
-
-  const goToPage = (page) => {
-    setActivePage(page);
-    setMenuOpen(false);
+    const back = () => {
+      enterStreet((v) => v + 1);
+      change(here());
+    };
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
+  useEffect(() => {
+    document.title =
+      (books.find((b) => b.path === path)?.title ||
+        games.find((g) => g.gameId === gameId)?.title ||
+        links[path] ||
+        (arcade ? "Ave’s Arcade" : path === "/lane" ? "Village Lane" : null) ||
+        "Storybook Shop") + " | Ave’s Adventures";
+    window.scrollTo(0, 0);
+    document.querySelector("main")?.focus({ preventScroll: true });
+  }, [path]);
+  useEffect(() => {
+    setSound(sound);
+    if (!sound || !started || gameId) return;
+    const play = () =>
+      document.hidden
+        ? stopMusic()
+        : isStreet(path)
+          ? playMusic("ave-love.mp3", 0.15)
+          : playMusic("cream-soda.mp3", 0.1);
+    play();
+    document.addEventListener("visibilitychange", play);
+    return () => {
+      stopMusic();
+      document.removeEventListener("visibilitychange", play);
+    };
+  }, [sound, started, isStreet(path), gameId]);
+  const onSound = () => {
+    try {
+      localStorage.setItem("ave-sound", sound ? "no" : "yes");
+    } catch {}
+    toggle(!sound);
+    setSound(!sound);
+    if (!sound) playSound("select", 0.15);
   };
-
-  const pages = {
-    home: <Home onNavigate={setActivePage} />,
-    books: <Books />,
-    adventures: <Adventures />,
-    characters: <Characters />,
-    shop: <Shop />,
-    "about-author": <AboutAuthor />,
-  };
-
+  const world =
+    room ||
+    arcade ||
+    path === "/notice" ||
+    path === "/lane" ||
+    path === "/" ||
+    path === "/shop";
   return (
-    <div className="app">
-      <header className="site-header">
-        <button
-          type="button"
-          className="brand-button"
-          onClick={() => goToPage("home")}
-        >
-          <img
-            src="/assets/brand/aves-adventures-logo-main.png"
-            alt="Ave's Adventures"
-            className="site-logo"
-          />
-        </button>
-
-        <button
-          type="button"
-          className={`menu-toggle ${menuOpen ? "open" : ""}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-
-        <nav className={`site-nav ${menuOpen ? "open" : ""}`}>
-          {navItems.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className={`nav-button ${activePage === item.id ? "active" : ""}`}
-              onClick={() => goToPage(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        <MusicToggle track={pageMusic[activePage]} />
-
-      </header>
-
-      <main className="site-main">
-        <div key={activePage} className="page-transition">
-          {pages[activePage]}
+    <div
+      className={
+        world
+          ? "shell exploring " + (arcade ? "at-arcade" : "roaming")
+          : "shell"
+      }
+      onPointerDown={() => start(true)}
+      onKeyDown={() => start(true)}
+    >
+      {!gameId && (
+        <div className="tools">
+          {(room || isStreet(path) || path === "/shop") && (
+            <TrailBook path={path} journal={journal} />
+          )}
+          <Wayfinder path={path} go={go} />
+          <button
+            className="sound"
+            aria-label={sound ? "Sound on" : "Sound off"}
+            aria-pressed={sound}
+            onClick={onSound}
+          >
+            {sound ? <Volume2 /> : <VolumeX />}
+          </button>
         </div>
+      )}
+      <main
+        tabIndex="-1"
+        key={
+          arcade ? "arcade" : isStreet(path) ? "streets-" + streetVisit : path
+        }
+      >
+        {arcade ? (
+          <Suspense fallback="Opening the arcade…">
+            <Arcade go={go} gameId={gameId} sound={sound} onSound={onSound} />
+          </Suspense>
+        ) : room ? (
+          <Suspense fallback="Opening the door…">
+            <Rooms journal={journal} path={path} go={go} sound={sound} />
+          </Suspense>
+        ) : world ? (
+          <World
+            cross={cross}
+            returnFrom={history.state?.door}
+            notice={path === "/notice"}
+            lane={path === "/lane"}
+            shop={path === "/shop"}
+            go={go}
+          />
+        ) : (
+          <Library path={path} go={go} />
+        )}
       </main>
-
-      <footer className="site-footer">
-        <p>© {new Date().getFullYear()} Ave’s Adventures</p>
-        <small>Stories, games and characters by Taryn ✨</small>
-      </footer>
     </div>
   );
 }

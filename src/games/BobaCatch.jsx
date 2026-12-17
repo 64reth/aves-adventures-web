@@ -1,3 +1,5 @@
+import {useContext} from "react"
+import {PauseContext} from "./clock"
 import { useEffect, useRef, useState } from "react";
 import { playSound } from "../utils/audio";
 
@@ -6,7 +8,7 @@ const GAME_HEIGHT = 520;
 const PLAYER_WIDTH = 90;
 const PLAYER_HEIGHT = 110;
 const BOBA_SIZE = 38;
-const BASE_SPEED = 1.25;
+const BASE_SPEED = 2.7;
 const SPEED_STEP_EVERY = 10;
 const SPEED_INCREASE_PER_STEP = 0.01;
 
@@ -32,9 +34,12 @@ export default function BobaCatch({ onBack }) {
 
   const keys = useRef({ left: false, right: false });
 
+  const paused=useContext(PauseContext)
+  const sim=useRef({pearls:[],x:315,score:0,happy:0})
   function restartGame() {
     playSound("start", 0.35);
 
+    sim.current={pearls:[],x:315,score:0,happy:0}
     setPlayerX(GAME_WIDTH / 2 - PLAYER_WIDTH / 2);
     setBobas([]);
     setScore(0);
@@ -75,115 +80,56 @@ export default function BobaCatch({ onBack }) {
       }
     }
 
+    const release=()=>{keys.current={}}
+    window.addEventListener("blur",release)
     window.addEventListener("keydown", keyDown);
     window.addEventListener("keyup", keyUp);
 
     return () => {
+      window.removeEventListener("blur",release)
       window.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);
     };
   }, []);
 
   useEffect(() => {
-    if (hasLost) return;
-
-    const spawnTimer = setInterval(() => {
-      setBobas((current) => [...current, makeBoba(score)]);
-    }, 850);
-
-    return () => clearInterval(spawnTimer);
-  }, [score, hasLost]);
-
-  useEffect(() => {
-    if (hasLost) return;
-
-    const gameLoop = setInterval(() => {
-      setPlayerX((x) => {
-        let next = x;
-        let state = "idle";
-
-        if (keys.current.left) {
-          next -= 12;
-          state = "move-left";
-        }
-
-        if (keys.current.right) {
-          next += 12;
-          state = "move-right";
-        }
-
-        setPlayerState(state);
-
-        return Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, next));
-      });
-
-      setBobas((current) => {
-        const nextBobas = [];
-        let caught = 0;
-        let missed = 0;
-
-        current.forEach((boba) => {
-          const nextY = boba.y + boba.speed;
-
-          const playerTop = GAME_HEIGHT - PLAYER_HEIGHT - 18;
-          const playerLeft = playerX;
-          const playerRight = playerX + PLAYER_WIDTH;
-
-          const bobaCenterX = boba.x + BOBA_SIZE / 2;
-          const bobaBottom = nextY + BOBA_SIZE;
-
-          const isCaught =
-            bobaBottom >= playerTop &&
-            bobaCenterX >= playerLeft &&
-            bobaCenterX <= playerRight;
-
-          if (isCaught) {
-            caught += 1;
-            return;
-          }
-
-          if (nextY > GAME_HEIGHT) {
-            missed += 1;
-            return;
-          }
-
-          nextBobas.push({ ...boba, y: nextY });
-        });
-
-        if (caught > 0) {
-          playSound("collect", 0.4);
-
-          setScore((currentScore) => {
-            const nextScore = currentScore + caught;
-
-            if (
-              Math.floor(currentScore / SPEED_STEP_EVERY) <
-              Math.floor(nextScore / SPEED_STEP_EVERY)
-            ) {
-              playSound("boost", 0.35);
-            }
-
-            return nextScore;
-          });
-
-          setPlayerState("happy");
-
-          setTimeout(() => {
-            setPlayerState("idle");
-          }, 350);
-        }
-
-        if (missed > 0) {
-          playSound("bash", 0.3);
-          setMisses((m) => m + missed);
-        }
-
-        return nextBobas;
-      });
-    }, 30);
-
-    return () => clearInterval(gameLoop);
-  }, [playerX, hasLost]);
+    keys.current={}
+    if (hasLost||paused) return
+    const timer=setInterval(()=>{
+      const state=sim.current
+      const dir=Number(!!keys.current.right)-Number(!!keys.current.left)
+      state.x=Math.max(0,Math.min(GAME_WIDTH-PLAYER_WIDTH,state.x+dir*12))
+      const rim=GAME_HEIGHT-PLAYER_HEIGHT-18
+      const remaining=[]
+      for(const pearl of state.pearls){
+        const y=pearl.y+pearl.speed
+        const centre=pearl.x+BOBA_SIZE/2
+        if(pearl.y+BOBA_SIZE<rim&&y+BOBA_SIZE>=rim&&centre>=state.x&&centre<=state.x+PLAYER_WIDTH){
+          setScore(++state.score)
+          state.happy=12
+          playSound(state.score%SPEED_STEP_EVERY?'collect':'boost',.35)
+        }else if(y>GAME_HEIGHT){
+          setMisses(n=>n+1)
+          playSound('bash',.3)
+        }else remaining.push({...pearl,y})
+      }
+      state.pearls=remaining
+      setBobas(remaining)
+      setPlayerX(state.x)
+      setPlayerState(state.happy-- > 0?'happy':dir<0?'move-left':dir>0?'move-right':'idle')
+    },30)
+    if(!sim.current.pearls.length)sim.current.pearls=[makeBoba(sim.current.score)]
+    const spawn=setInterval(()=>{
+      const state=sim.current
+      state.pearls=[...state.pearls,makeBoba(state.score)]
+    },850)
+    return ()=>{clearInterval(timer);clearInterval(spawn)}
+  },[hasLost,paused])
+  function steer(e){
+    if(hasLost||paused)return
+    const box=e.currentTarget.getBoundingClientRect()
+    sim.current.x=Math.max(0,Math.min(GAME_WIDTH-PLAYER_WIDTH,(e.clientX-box.left)*GAME_WIDTH/box.width-PLAYER_WIDTH/2))
+  }
 
   const gameOver = misses >= 5;
 
@@ -196,8 +142,8 @@ export default function BobaCatch({ onBack }) {
         </div>
 
         <div className="boba-game-actions">
-          <span>Score: {score}</span>
-          <span>Misses: {misses}/5</span>
+          <span role="status">Pearls {score}</span>
+          <span>{Math.max(0,5-misses)} tries left</span>
 
           <button type="button" onClick={restartGame}>
             Restart
@@ -217,7 +163,10 @@ export default function BobaCatch({ onBack }) {
         </div>
       </div>
 
-      <div className="boba-stage">
+      <div className="boba-stage" style={{touchAction:"none"}} onPointerDown={e=>{if(!hasLost){e.currentTarget.setPointerCapture(e.pointerId);steer(e)}}} onPointerMove={e=>{if(e.buttons)steer(e)}}>
+        {bobas.filter(b=>b.y>0 && b.y<GAME_HEIGHT-PLAYER_HEIGHT-18-BOBA_SIZE).sort((a,b)=>b.y-a.y).slice(0,1).map(b=>
+          <div key={b.id} aria-hidden="true" className="pearl-guide" style={{left:(b.x+BOBA_SIZE/2)*100/GAME_WIDTH+"%",top:(b.y+BOBA_SIZE)*100/GAME_HEIGHT+"%"}} />
+        )}
         {bobas.map((boba) => (
           <div
             key={boba.id}

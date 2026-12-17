@@ -1,3 +1,4 @@
+import { pixel } from "./pixels";
 import { useRef, useState } from "react";
 import { playSound } from "../utils/audio";
 
@@ -12,7 +13,8 @@ const COLORS = [
   "#ffffff",
 ];
 
-const STAMPS = ["⭐", "💖", "🌈", "✨", "🧁", "🧋", "🥞", "🐱"];
+const STAMPS = ["Star", "Heart", "Rainbow", "Sparkles", "Boba", "Pancake", "Taco", "Lola"];
+const names = ["pink","purple","blue","green","yellow","orange","black","white"];
 
 export default function MagicArt() {
   const canvasRef = useRef(null);
@@ -22,7 +24,24 @@ export default function MagicArt() {
   const [color, setColor] = useState("#f23b91");
   const [size, setSize] = useState(10);
   const [tool, setTool] = useState("brush");
-  const [stamp, setStamp] = useState("⭐");
+  const [stamp, setStamp] = useState("Star");
+
+  const stamps = useRef({});
+  const history = useRef([]);
+  const [canUndo, setCanUndo] = useState(false);
+  function snapshot(){
+    const canvas=canvasRef.current;
+    const ctx=canvas.getContext("2d");
+    // Six local snapshots cap the backing store at about 12 MB.
+    if(history.current.length>=6) history.current.shift();
+    history.current.push(ctx.getImageData(0,0,canvas.width,canvas.height));
+    setCanUndo(true);
+  }
+  function undo(){
+    const image=history.current.pop();
+    if(image)canvasRef.current.getContext("2d").putImageData(image,0,0);
+    setCanUndo(history.current.length>0);
+  }
 
   const getPoint = (event) => {
     const canvas = canvasRef.current;
@@ -38,6 +57,8 @@ export default function MagicArt() {
   const startDrawing = (event) => {
     event.preventDefault();
 
+    if(!event.isPrimary) return;
+    snapshot();
     const point = getPoint(event);
 
     if (tool === "stamp") {
@@ -45,18 +66,27 @@ export default function MagicArt() {
       ctx.font = `${size * 4}px serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(stamp, point.x, point.y);
+      ctx.shadowBlur=0;
+      const image=stamps.current[stamp];
+      if(image?.naturalWidth){
+        const ratio= Math.max(70,size*6)/Math.max(image.naturalWidth,image.naturalHeight);
+        const w=image.naturalWidth*ratio, h=image.naturalHeight*ratio;
+        ctx.imageSmoothingEnabled = !image.src.includes("/world/arcade/");
+        ctx.drawImage(image,point.x-w/2,point.y-h/2,w,h);
+      } else ctx.fillText(stamp, point.x, point.y);
       playSound("select", 0.25);
       return;
     }
 
+    event.currentTarget.setPointerCapture(event.pointerId)
     drawing.current = true;
     lastPoint.current = point;
+    draw(event)
     playSound("button", 0.15);
   };
 
   const draw = (event) => {
-    if (!drawing.current || tool === "stamp") return;
+    if (!event.isPrimary || !drawing.current || tool === "stamp") return;
     event.preventDefault();
 
     const canvas = canvasRef.current;
@@ -84,7 +114,7 @@ export default function MagicArt() {
     if (tool === "sparkle" && Math.random() > 0.65) {
       ctx.shadowBlur = 0;
       ctx.font = `${size * 2}px serif`;
-      ctx.fillText("✨", point.x, point.y);
+      pixel(ctx,"sparkles",point.x,point.y,Math.max(14,size*2));
     }
 
     lastPoint.current = point;
@@ -100,6 +130,7 @@ export default function MagicArt() {
     const ctx = canvas.getContext("2d");
 
     playSound("bash", 0.25);
+    snapshot();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
@@ -118,6 +149,7 @@ export default function MagicArt() {
     const ctx = canvas.getContext("2d");
 
     playSound("ok", 0.25);
+    snapshot();
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   };
@@ -131,6 +163,7 @@ export default function MagicArt() {
         </div>
 
         <div className="magic-art-actions">
+          <button type="button" onClick={undo} disabled={!canUndo}>Undo</button>
           <button type="button" onClick={clearCanvas}>
             Clear
           </button>
@@ -205,7 +238,7 @@ export default function MagicArt() {
           <h3>Colours</h3>
 
           <div className="magic-colors">
-            {COLORS.map((item) => (
+            {COLORS.map((item, index) => (
               <button
                 key={item}
                 type="button"
@@ -215,7 +248,7 @@ export default function MagicArt() {
                   playSound("select", 0.2);
                   setColor(item);
                 }}
-                aria-label={`Choose ${item}`}
+                aria-label={`Choose ${names[index]}`}
               />
             ))}
           </div>
@@ -234,7 +267,7 @@ export default function MagicArt() {
                   setTool("stamp");
                 }}
               >
-                {item}
+                <img ref={el=>{stamps.current[item]=el}} src={STAMPS.indexOf(item)<4?"/world/arcade/"+item.toLowerCase()+".png":"/world/"+item.toLowerCase()+"-close.webp"} alt={item} />
               </button>
             ))}
           </div>
@@ -246,13 +279,12 @@ export default function MagicArt() {
             width="900"
             height="560"
             className="magic-art-canvas"
-            onMouseDown={startDrawing}
-            onMouseMove={draw}
-            onMouseUp={stopDrawing}
-            onMouseLeave={stopDrawing}
-            onTouchStart={startDrawing}
-            onTouchMove={draw}
-            onTouchEnd={stopDrawing}
+            style={{touchAction:"none"}}
+            onPointerDown={startDrawing}
+            onPointerMove={draw}
+            onPointerUp={stopDrawing}
+            onLostPointerCapture={stopDrawing}
+            onPointerCancel={stopDrawing}
           />
         </div>
       </div>

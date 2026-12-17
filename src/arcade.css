@@ -1,0 +1,667 @@
+.arcade-room,
+.cabinet {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #562841;
+  font-family: "Baloo 2", sans-serif;
+  background: #462843;
+}
+.arcade-room canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+.arcade-room h1,
+.arcade-exit,
+.machine span,
+.deck button,
+.paused button {
+  background: #fff2c9;
+  border: 2px solid #803749;
+  border-radius: 30px;
+  box-shadow:
+    0 3px #78364c,
+    inset 0 3px #fffce6;
+  color: #582942;
+  white-space: nowrap;
+  font:
+    800 17px/1.1 "Baloo 2",
+    sans-serif;
+}
+.arcade-room h1,
+.arcade-exit,
+.machine,
+.machine span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.arcade-room h1,
+.arcade-exit {
+  padding: 9px 18px;
+  margin: 0;
+}
+.arcade-room h1 {
+  top: var(--ceiling);
+  font-size: clamp(19px, 2.1vw, 30px);
+  text-shadow: 1px 2px #ffa06e;
+  pointer-events: none;
+}
+.arcade-exit {
+  min-height: 43px;
+  bottom: max(var(--threshold), env(safe-area-inset-bottom));
+}
+.machine {
+  background: transparent;
+  border: none;
+  transform: translate(-50%, -100%);
+  padding: 0;
+}
+.machine span {
+  white-space: normal;
+  background: #fff4d6;
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+  padding: 3px 2px;
+  font-size: var(--label);
+  bottom: 0;
+  transform: translate(-50%, 75%);
+  width: max-content;
+  max-width: 100%;
+  line-height: 1;
+}
+.machine:is(.chosen, :hover, :focus-visible) span,
+.arcade-exit:hover {
+  background: #ffd675;
+}
+.arcade-room button:focus-visible,
+.cabinet button:focus-visible {
+  outline: 3px solid #ffcb48;
+  outline-offset: 3px;
+}
+.cabinet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#4220499e, #2c1932d6),
+    url("/assets/backgrounds/arcade-room-bg.png") center/cover;
+  padding: max(env(safe-area-inset-top), 12px)
+    max(env(safe-area-inset-right), 12px) max(env(safe-area-inset-bottom), 12px)
+    max(env(safe-area-inset-left), 12px);
+}
+.housing {
+  --ink: #451f39;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 100%;
+  height: fit-content;
+  width: min(100%, 1100px, 149dvh);
+  border: 5px solid var(--ink);
+  background: var(--cab);
+  box-shadow:
+    inset 0 0 0 5px #fff4,
+    0 8px 0 #281824,
+    0 12px 55px #170d22aa;
+  border-radius: 34px;
+  padding: 10px clamp(12px, 3vw, 42px) 8px;
+  animation: power-on 0.35s ease-out;
+  min-height: 0;
+  overflow: hidden;
+}
+.cabinet .marquee {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 12px;
+  margin: 0 0 9px;
+  border-radius: 20px 20px 10px 10px;
+  border: 3px solid var(--ink);
+  background:
+    radial-gradient(circle, #ffdea1 3px, transparent 4px) 0 0/24px 14px repeat-x,
+    radial-gradient(circle, #ffdea1 3px, transparent 4px) 0 100%/24px 14px
+      repeat-x,
+    #5e2e4a;
+  color: #fff0bd;
+  flex-shrink: 0;
+}
+.marquee h1 {
+  font-size: clamp(18px, 3vw, 34px);
+  line-height: 1.1;
+  margin: 16px 0;
+  text-align: center;
+  text-shadow: 2px 2px #a85251;
+}
+.marquee img {
+  height: clamp(35px, 7dvh, 60px);
+  image-rendering: pixelated;
+}
+.marquee img:first-child {
+  transform: scaleX(-1);
+}
+.bezel {
+  background: var(--ink);
+  padding: 8px;
+  border-radius: 26px;
+  border-top: 4px solid #260e24;
+  box-shadow: 0 4px #ffecbb66;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.game-screen {
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  border-radius: 20px;
+  background: #ffebc9;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.deck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.2vw, 16px);
+  padding: 14px 0 8px;
+}
+.deck button,
+.paused button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px solid #552236;
+  box-shadow:
+    0 4px #32172d,
+    inset 0 4px #fffa;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+}
+.deck button:first-child {
+  padding-inline: 16px;
+  margin-right: 4%;
+}
+.deck button:nth-child(2) {
+  background: #ffe273;
+}
+.deck button:nth-child(3) {
+  background: #ffafa5;
+}
+.deck button:nth-child(4) {
+  background: #85e6ce;
+}
+.deck button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.6;
+}
+.deck button:active,
+.paused button:active {
+  transform: translateY(3px);
+}
+.housing .hint {
+  color: #fff3cb;
+  background: #4a233dd9;
+  padding: 6px 12px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  margin: 5px auto 0;
+  line-height: 1.12;
+}
+.cabinet .paused {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: #4c1f40ad;
+  display: grid;
+  place-items: center;
+}
+.cabinet .paused button {
+  padding: 13px 22px;
+}
+.cabinet
+  .game-screen
+  :is(
+    .rainbow-run-title,
+    .rainbow-run-help,
+    .rainbow-run-credit,
+    .rainbow-run-hud,
+    .lola-baking-header,
+    .cake-game-header > div:first-child,
+    .boba-game-header > div:first-child,
+    .cake-game-actions button,
+    .boba-game-actions button,
+    .magic-art-header > div:first-child
+  ) {
+  display: none;
+}
+.cabinet
+  :is(
+    .rainbow-run-game,
+    .lola-baking-game,
+    .cake-matcher,
+    .boba-catch,
+    .magic-art-game
+  ) {
+  min-height: 0;
+  padding: 0;
+}
+.cabinet :is(.rainbow-run-canvas, .lola-baking-canvas, .boba-stage) {
+  border: none;
+  max-height: calc(100dvh - 310px);
+  border-radius: 4px;
+  margin: auto;
+  object-fit: contain;
+}
+.cabinet[data-game="pancake-panic"] .rainbow-run-game {
+  background: #eed98f;
+}
+.cabinet :is(.cake-game-header, .boba-game-header, .magic-art-header) {
+  justify-content: center;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 5px;
+}
+.cabinet .boba-stage {
+  width: min(100%, 720px, calc((100dvh - 315px) * 1.38));
+  height: auto;
+  aspect-ratio: 720/520;
+  background-position: center;
+}
+.cabinet .cake-grid {
+  width: min(100%, 640px, calc((100dvh - 290px) * 1.32));
+  padding: 7px 9px 12px;
+}
+.cabinet .rainbow-run-message {
+  margin: 0;
+}
+.cabinet .magic-art-game {
+  padding: 6px;
+}
+.cabinet .magic-art-layout {
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 6px;
+}
+.cabinet .magic-art-toolbar {
+  padding: 10px;
+}
+.cabinet .magic-art-toolbar h3 {
+  margin: 5px 0 2px;
+  font-size: 15px;
+}
+.cabinet .magic-art-toolbar button {
+  padding: 4px;
+  margin: 0;
+  font-size: 15px;
+  min-height: 32px;
+}
+.cabinet .magic-art-toolbar label {
+  margin-top: 2px;
+}
+.cabinet .magic-art-canvas-wrap {
+  padding: 8px;
+  align-self: start;
+}
+.cabinet .magic-stamps,
+.cabinet .magic-colors {
+  gap: 4px;
+}
+.cabinet .magic-art-toolbar .magic-colors button {
+  min-height: 0;
+}
+.cabinet .magic-art-actions button {
+  background: #992952;
+}
+.cabinet.cinema {
+  padding: 0;
+}
+.cabinet.cinema .housing {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #3b253b;
+  justify-content: center;
+}
+.cabinet.cinema .marquee,
+.cabinet.cinema .hint {
+  display: none;
+}
+.cabinet.cinema .game-screen {
+  background: #2d1729;
+}
+.cabinet.cinema :is(.rainbow-run-canvas, .lola-baking-canvas) {
+  max-height: calc(100dvh - 150px);
+  max-width: 100%;
+}
+@media (max-width: 700px), (max-height: 610px) {
+  .cabinet {
+    padding: calc(3px + env(safe-area-inset-top)) 2px
+      calc(5px + env(safe-area-inset-bottom));
+  }
+  .housing {
+    padding: 6px 5px 8px;
+    border-width: 3px;
+    border-radius: 22px;
+  }
+  .bezel {
+    padding: 4px;
+    border-radius: 18px;
+  }
+  .game-screen {
+    border-radius: 15px;
+  }
+  .deck {
+    padding-top: 10px;
+    gap: 6px;
+  }
+  .deck button:first-child {
+    padding-inline: 9px;
+    margin-right: 0;
+  }
+  .cabinet .marquee {
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .cabinet .magic-art-layout {
+    grid-template-columns: 1fr;
+  }
+  .cabinet .magic-art-toolbar {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+  .cabinet .magic-art-toolbar h3 {
+    display: none;
+  }
+  .cabinet .magic-art-toolbar label,
+  .cabinet .magic-stamps,
+  .cabinet .magic-colors {
+    grid-column: 1/-1;
+  }
+  .cabinet .magic-stamps,
+  .cabinet .magic-colors {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .cabinet .magic-art-toolbar button {
+    font-size: 13px;
+    padding: 2px;
+  }
+  .cabinet .magic-art-toolbar input {
+    width: 65%;
+    float: right;
+  }
+  .cabinet .magic-art-canvas-wrap {
+    order: 1;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .cabinet .housing {
+    display: grid;
+    height: 100%;
+    grid-template-columns: 1fr 100px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .cabinet .deck {
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+  }
+  .cabinet .deck button {
+    min-height: 35px;
+    padding: 4px;
+  }
+  .cabinet .marquee,
+  .cabinet .hint {
+    display: none;
+  }
+  .cabinet :is(.rainbow-run-canvas, .lola-baking-canvas, .boba-stage) {
+    max-height: calc(100dvh - 100px);
+  }
+  .cabinet .boba-stage {
+    width: min(100%, calc((100dvh - 114px) * 1.38));
+  }
+  .cabinet .cake-grid {
+    width: min(100%, calc((100dvh - 75px) * 1.32));
+  }
+  .cabinet .magic-art-layout {
+    grid-template-columns: minmax(0, 1fr) 205px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes power-on {
+    from {
+      transform: scale(0.82);
+      opacity: 0.55;
+    }
+  }
+}
+.cabinet .game-screen[inert] * {
+  animation-play-state: paused !important;
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .cabinet .game-screen :is(.rainbow-run-game, .lola-baking-game) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cabinet .play-pad {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+  }
+  .cabinet .game-screen :is(.rainbow-run-canvas, .lola-baking-canvas) {
+    width: calc(100% - 127px);
+    height: auto;
+  }
+}
+.arcade-room {
+  background-color: #40203c;
+  background-image:
+    radial-gradient(circle at center, #995153aa 1px, transparent 2px),
+    repeating-conic-gradient(
+      from 45deg,
+      #582b4d 0deg 90deg,
+      #492440 90deg 180deg
+    );
+  background-size:
+    26px 26px,
+    52px 52px;
+  background-position: center;
+}
+.machine.beside span {
+  bottom: 100%;
+  transform: translate(-50%, 35%);
+  pointer-events: none;
+}
+
+/* The cabinet's glass and deck stay in place across every activity. */
+.cabinet .housing {
+  background: linear-gradient(110deg, #ffffff18, transparent 40%, #210c2920), var(--cab);
+}
+.cabinet .game-screen {
+  background: repeating-linear-gradient(135deg,#552846 0 10px,#49203e 10px 20px);
+}
+.cabinet .game-screen :is(.rainbow-run-game,.lola-baking-game) {
+  background: transparent;
+}
+.cabinet .game-screen :is(.rainbow-run-canvas,.lola-baking-canvas) {
+  touch-action:none;
+  cursor:pointer;
+  width:auto;
+  max-width:100%;
+  height:auto;
+}
+.cabinet .cake-grid {
+  gap:clamp(6px,1vw,14px);
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.cabinet .cake-card {
+  position:relative;
+  min-width:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  color:#fff6cc;
+  border:3px solid #662c49;
+  border-radius:18%;
+  font:800 clamp(27px,6vw,68px)/1 "Baloo 2", sans-serif;
+  text-shadow:0 3px #70344d;
+  background:
+    radial-gradient(circle, #ffb699 1.5px,transparent 2px) 0 0 / 12px 12px,
+    linear-gradient(145deg,#ea6480,#a72c5a);
+  box-shadow:0 3px #622644,inset 0 0 0 3px #ffcf94;
+}
+.cabinet .cake-card span {
+  display:grid;
+  place-items:center;
+  width:66%;
+  aspect-ratio:1;
+  border:2px solid #ffc88f;
+  background:#962350;
+  border-radius:50%;
+}
+.cabinet .cake-card.flipped {
+  background:#fff8dc;
+  box-shadow:0 3px #622644,inset 0 0 0 4px #f1ac65;
+}
+.cabinet .cake-card img {
+  position:absolute;
+  inset:9%;
+}
+.cabinet .cake-card[data-matched=true] {
+  background:#ceffda;
+  box-shadow:0 3px #1f5d51,inset 0 0 0 4px #2f9177;
+}
+.cabinet .cake-card[data-matched=true]::after {
+  content:"✓";
+  position:absolute;
+  right:-3px;
+  top:-3px;
+  font-size:20px;
+  line-height:24px;
+  width:24px;
+  color:white;
+  border-radius:50%;
+  background:#176454;
+  text-shadow:none;
+}
+.cabinet .cake-card:focus-visible {outline:3px solid #3b1955;outline-offset:-4px;box-shadow:inset 0 0 0 6px #fff9c3}
+.cabinet :is(.cake-game-actions,.boba-game-actions) span {
+  background:#fff4cd;
+  border:2px solid #662d4d;
+  border-radius:20px;
+  padding:1px 12px;
+  color:#56243c;
+  font:800 17px/1.4 "Baloo 2",sans-serif;
+}
+.pearl-guide {
+  position:absolute;
+  bottom:24.62%;
+  border-left:3px dotted #85404d9e;
+  pointer-events:none;
+}
+.pearl-guide::after {
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:-7px;
+  border:6px solid transparent;
+  border-bottom:0;
+  border-top:8px solid #773044;
+}
+.cabinet .falling-boba {box-shadow:0 0 0 2px #fff0c9,0 4px 8px #803c49aa}
+.boba-player.happy::before {
+  content:"+1";
+  position:absolute;
+  bottom:100%;
+  width:100%;
+  text-align:center;
+  font:800 23px/1 "Baloo 2",sans-serif;
+  color:#63223d;
+  text-shadow:1px 2px #ffdd7e;
+}
+.cabinet .magic-art-actions {gap:5px; justify-content:center}
+.cabinet .magic-art-actions button {padding:7px 10px}
+.cabinet .magic-art-actions button:disabled {background:#75546c}
+.cabinet .magic-stamps img {width:100%;height:100%;object-fit:contain;display:block}
+.cabinet .magic-art-canvas-wrap {
+  background:#f4be83;
+  border:3px solid #6d3353;
+  box-shadow:inset 0 2px #fff4c6,0 3px #673150;
+}
+@media(max-width:560px) and (orientation:portrait){
+  .cabinet .cake-grid {grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,calc((100dvh - 245px)*.72))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cabinet .cake-card.flipped img {animation:turn-card .21s ease-out}
+  @keyframes turn-card {from{transform:scale(.78)}}
+}
+@media(min-width:701px) and (min-height:611px){
+  .cabinet .magic-art-canvas-wrap {width:min(100%,calc((100dvh - 350px)*1.6));justify-self:center}
+}
+@media(max-height:610px) and (orientation:landscape){
+  .cabinet .housing {width:min(100%,1100px)}
+  .cabinet .cake-grid {width:min(100%,calc((100dvh - 91px)*1.3))}
+  .cabinet .magic-art-layout {grid-template-columns:minmax(0,1fr) 286px}
+  .cabinet .magic-art-canvas-wrap {max-width:calc((100dvh - 121px)*1.6);justify-self:center}
+  .cabinet .magic-art-toolbar {min-width:0;padding:6px}
+  .cabinet .magic-art-toolbar button {min-width:0}
+  .cabinet .magic-colors,.cabinet .magic-stamps {grid-template-columns:repeat(8,minmax(0,1fr))}
+  .cabinet .magic-art-toolbar .magic-colors button {min-height:24px}
+  .cabinet .game-screen :is(.rainbow-run-game,.lola-baking-game) {height:100%}
+  .cabinet .game-screen :is(.rainbow-run-canvas,.lola-baking-canvas) {max-width:calc(100% - 127px);max-height:100%}
+  .cabinet .game-screen .play-pad {flex:0 0 127px}
+}
+@media(max-width:400px) and (orientation:portrait){
+  .cabinet .magic-stamps {grid-template-columns:repeat(8,minmax(0,1fr))}
+  .cabinet .magic-art-toolbar button {min-width:0}
+  .cabinet .magic-art-toolbar {padding:5px}
+}
+@media(max-height:630px) and (orientation:portrait){
+  .cabinet[data-game="magic-art"] .hint {display:none}
+  .cabinet[data-game="magic-art"] .marquee h1 {margin:9px 0}
+}
+
+.arcade-room h1{top:max(12px,env(safe-area-inset-top));left:16px;transform:none;font-size:19px}
+.arcade-room .arcade-exit{bottom:max(10px,env(safe-area-inset-bottom));z-index:2}
+.arcade-room button.machine.outside-view{transform:translateX(-50%);z-index:1}
+.machine.outside-view span{
+  display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 5px;
+  position:static;transform:none;min-width:100%;min-height:100%;font-size:13px;
+}
+.machine.outside-view[data-side=left] span::before{content:"‹";font-size:22px}
+.machine.outside-view[data-side=right] span::after{content:"›";font-size:22px}
+@media(max-width:420px){
+ .arcade-room h1{left:7px;padding:10px 9px;font-size:16px}
+}
+.cabinet .cake-card span {
+  background: #962350 url('/world/arcade/cupcake.png') center / 74% no-repeat;
+  image-rendering: pixelated;
+}
+.cabinet .falling-boba {
+  background: url('/world/arcade/pearl.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.cabinet .magic-stamps img[src*="/world/arcade/"] {image-rendering:pixelated}

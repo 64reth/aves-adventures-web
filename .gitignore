@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.DS_Store
+.wrangler/
+evidence/
+qa/evidence002/
+
+dist [0-9]*/
+
+qa/baseline002/
+qa/motion/
+qa/baseline003/
+
+# Local credentials, build diagnostics and duplicate Finder copies
+.env
+.env.*
+!.env.example
+.dev.vars*
+*.pem
+*.key
+*.log
+package-lock [0-9]*.json
+.coverage/
+coverage/
+.vite/

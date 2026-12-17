@@ -1,3 +1,5 @@
+import {useContext} from "react"
+import {PauseContext} from "./clock"
 import { useEffect, useState } from "react";
 import { playSound } from "../utils/audio";
 
@@ -11,7 +13,12 @@ const cardImages = [
 ];
 
 function shuffle(array) {
-  return [...array].sort(() => Math.random() - 0.5);
+  const cards=[...array]
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[cards[i],cards[j]]=[cards[j],cards[i]]
+  }
+  return cards
 }
 
 export default function CakeMatcher({ onBack }) {
@@ -20,6 +27,12 @@ export default function CakeMatcher({ onBack }) {
   const [moves, setMoves] = useState(0);
   const [hasWon, setHasWon] = useState(false);
 
+  const paused=useContext(PauseContext)
+  useEffect(()=>{
+    if(paused||selected.length!==2)return
+    const timer=setTimeout(()=>setSelected([]),800)
+    return ()=>clearTimeout(timer)
+  },[paused,selected])
   function startGame() {
     playSound("start", 0.35);
 
@@ -79,12 +92,31 @@ export default function CakeMatcher({ onBack }) {
         setSelected([]);
       } else {
         playSound("nomatch", 0.35);
-        setTimeout(() => setSelected([]), 800);
+
       }
     }
   }
 
   const complete = cards.length > 0 && cards.every((card) => card.matched);
+
+  function moveFocus(event) {
+    const grid=event.currentTarget;
+    const cells=Array.from(grid.querySelectorAll("button"));
+    const index=cells.indexOf(event.target);
+    if(index<0||event.altKey||event.ctrlKey||event.metaKey)return;
+    const columns=getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const next={
+      ArrowRight:index+1,
+      ArrowLeft:index-1,
+      ArrowUp:index-columns,
+      ArrowDown:index+columns,
+      Home:0,
+      End:cells.length-1,
+    };
+    if(!Object.hasOwn(next,event.key))return;
+    event.preventDefault();
+    cells[next[event.key]]?.focus();
+  }
 
   return (
     <section className="cake-matcher">
@@ -95,7 +127,8 @@ export default function CakeMatcher({ onBack }) {
         </div>
 
         <div className="cake-game-actions">
-          <span>Moves: {moves}</span>
+          <span role="status">{cards.filter(card=>card.matched).length / 2} of 6 pairs</span>
+          <span>Turns {moves}</span>
 
           <button type="button" onClick={startGame}>
             Restart
@@ -115,10 +148,10 @@ export default function CakeMatcher({ onBack }) {
         </div>
       </div>
 
-      {complete && <div className="cake-win">🎉 Sweet match! You won!</div>}
+      {complete && <div className="cake-win" role="status">Sweet match! You won!</div>}
 
-      <div className="cake-grid">
-        {cards.map((card) => {
+      <div className="cake-grid" onKeyDown={moveFocus} role="group" aria-label="Cake cards. Move with arrow keys and turn with Enter.">
+        {cards.map((card,index) => {
           const flipped = selected.includes(card.id) || card.matched;
 
           return (
@@ -126,9 +159,13 @@ export default function CakeMatcher({ onBack }) {
               type="button"
               className={`cake-card ${flipped ? "flipped" : ""}`}
               key={card.id}
+              data-matched={card.matched}
+              aria-disabled={card.matched}
+              aria-label={flipped?card.image.split('/')[3]+', card '+(index+1)+(card.matched?' matched':''):'Turn card '+(index+1)}
+              aria-pressed={flipped}
               onClick={() => chooseCard(card)}
             >
-              {flipped ? <img src={card.image} alt="" /> : <span>?</span>}
+              {flipped ? <img src={card.image} alt="" /> : <span aria-hidden="true" />}
             </button>
           );
         })}

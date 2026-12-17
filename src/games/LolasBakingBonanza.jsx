@@ -1,3 +1,7 @@
+import {loadCast, drawCast} from "../cast";
+import { scoreboard, pointerPoint } from "./scoreboard";
+import Pad from "./Pad"
+import {useClock} from "./clock"
 import { useEffect, useRef, useState } from "react";
 import { playSound } from "../utils/audio";
 
@@ -58,7 +62,7 @@ export default function LolasBakingBonanza({ onBack }) {
   const keys = useRef({});
   const gameRef = useRef(null);
   const bgRef = useRef(null);
-  const lolaRef = useRef(null);
+
 
   const [score, setScore] = useState(0);
   const [hearts, setHearts] = useState(3);
@@ -67,6 +71,7 @@ export default function LolasBakingBonanza({ onBack }) {
   const [laneDisplay, setLaneDisplay] = useState(1);
   const [holding, setHolding] = useState(null);
 
+  const clock=useClock(keys)
   useEffect(() => {
     playSound("start", 0.35);
 
@@ -80,10 +85,7 @@ export default function LolasBakingBonanza({ onBack }) {
 bg.src = "/assets/backgrounds/lolas-bakery-bg.png";
 bgRef.current = bg;
 
-const lola = new Image();
-lola.src = "/assets/characters/lola/lola-sprite-sheet.png";
-lolaRef.current = lola;
-
+loadCast(["lola","ave","adam","bobby","zara"]).catch(()=>setFeedback("Please reload the bakery"));
 const bench = new Image();
 bench.src = "/assets/games/lola-baking/bench-lane.png";
 
@@ -130,18 +132,6 @@ plateImg.src = "/assets/games/lola-baking/empty-plate.png";
       plates: [],
     };
 
-    const customerImages = {
-  ave: new Image(),
-  adam: new Image(),
-  zara: new Image(),
-  bobby: new Image(),
-};
-
-customerImages.ave.src = "/assets/characters/ave/ave-icon.png";
-customerImages.adam.src = "/assets/characters/adam/adam-icon.png";
-customerImages.zara.src = "/assets/characters/zara/zara-icon.png";
-customerImages.bobby.src = "/assets/characters/bobby/bobby-icon.png";
-
     gameRef.current = game;
 
     const setFeedback = (text) => {
@@ -159,6 +149,7 @@ customerImages.bobby.src = "/assets/characters/bobby/bobby-icon.png";
     };
 
     const loseHeart = (message = "Oops!") => {
+      if (game.hasEnded) return;
       game.hearts -= 1;
       game.combo = 0;
 
@@ -216,9 +207,9 @@ customerImages.bobby.src = "/assets/characters/bobby/bobby-icon.png";
       game.ovens[lane] = null;
 
       playSound("select", 0.3);
-      setFeedback(`Collected ${oven.treat.emoji}`);
+      setFeedback(`Collected ${oven.treat.label}`);
 
-      setTimeout(() => {
+      clock.after(() => {
         const current = gameRef.current;
         if (!current || current.status !== "playing") return;
         refreshOven(lane);
@@ -273,7 +264,7 @@ customerImages.bobby.src = "/assets/characters/bobby/bobby-icon.png";
       });
 
       playSound("shoot", 0.35);
-      setFeedback(`Sent ${game.carrying.emoji}`);
+      setFeedback(`Sent ${game.carrying.label}`);
 
       game.carrying = null;
       setHolding(null);
@@ -447,8 +438,8 @@ customerImages.bobby.src = "/assets/characters/bobby/bobby-icon.png";
       );
 
       if (nearPlate) return "→ Clear plate";
-      if (game.carrying) return `→ Serve ${game.carrying.emoji}`;
-      if (oven?.ready) return `← Collect ${oven.treat.emoji}`;
+      if (game.carrying) return `→ Serve ${game.carrying.label}`;
+      if (oven?.ready) return `← Collect ${oven.treat.label}`;
       return "Oven warming...";
     };
 
@@ -462,7 +453,7 @@ customerImages.bobby.src = "/assets/characters/bobby/bobby-icon.png";
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       }
 
-      ctx.fillStyle = "rgba(255, 248, 252, 0.72)";
+      ctx.fillStyle = "rgba(255, 248, 252, 0.46)";
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
     };
 
@@ -493,7 +484,7 @@ const drawOvens = () => {
 
     if (ovenItem?.treat) {
       const img = foodImages[ovenItem.treat.id];
-      drawImageAsset(img, ovenItem.treat.emoji, OVEN_X - 18, lane.y - 24, 36, 36);
+      drawImageAsset(img, ovenItem.treat.emoji, OVEN_X - 27, lane.y - 33, 54, 54);
     } else {
       ctx.font = "22px serif";
       ctx.textAlign = "center";
@@ -517,7 +508,7 @@ const drawTables = () => {
         CUSTOMER_X - TABLE_START_X + 74,
         80,
         24,
-        "rgba(124,58,237,0.2)"
+        "#ffdb69b0"
       );
     }
 
@@ -539,83 +530,28 @@ const drawTables = () => {
 
 const drawLola = () => {
   const y = LANES[game.selectedLane].y;
-  const img = lolaRef.current;
-
-  const cols = 3;
-  const rows = 2;
-  const drawW = 96;
-  const drawH = 116;
-  const drawX = LOLA_X - 46;
-  const drawY = y - 76;
-
-  let frame = 0;
-
-  if (game.facing === "left") frame = 3;
-  if (game.facing === "right") frame = 4;
-  if (game.feedbackText.includes("Collected")) frame = 3;
-  if (game.feedbackText.includes("Sent")) frame = 4;
-  if (game.feedbackText.includes("Wrong") || game.feedbackText.includes("crashed")) frame = 5;
-
   ctx.save();
-
- if (img && img.complete && img.naturalWidth > 0) {
-  const frameWidth = img.width / cols;
-  const frameHeight = img.height / rows;
-  const frameX = frame % cols;
-  const frameY = Math.floor(frame / cols);
-
-  if (game.facing === "left") {
-    ctx.translate(drawX + drawW / 2, 0);
-    ctx.scale(-1, 1);
-
-    ctx.drawImage(
-      img,
-      frameX * frameWidth,
-      frameY * frameHeight,
-      frameWidth,
-      frameHeight,
-      -drawW / 2,
-      drawY,
-      drawW,
-      drawH
-    );
-  } else {
-    ctx.drawImage(
-      img,
-      frameX * frameWidth,
-      frameY * frameHeight,
-      frameWidth,
-      frameHeight,
-      drawX,
-      drawY,
-      drawW,
-      drawH
-    );
-  }
-}
-  else {
-    ctx.font = "72px serif";
-    ctx.fillText("👩🏽‍🍳", LOLA_X - 30, y + 20);
-  }
-
+  ctx.translate(LOLA_X,y+38);
+  ctx.scale(1.45,1.45);
+  drawCast(ctx,{id:"lola",x:0,y:0,row:game.facing==="left"?1:2},game.frame/60);
   ctx.restore();
 
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  drawRoundedRect(LOLA_X - 70, y - 130, 140, 36, 18, "rgba(255,255,255,0.96)");
+  drawRoundedRect(LOLA_X - 84, y - 130, 168, 36, 18, "rgba(255,255,255,0.96)");
 
   ctx.font = "bold 18px sans-serif";
   ctx.fillStyle = "#7c3aed";
   ctx.fillText(getLanePrompt(), LOLA_X, y - 112);
 
-  ctx.font = "32px serif";
-  ctx.fillText(game.facing === "left" ? "⬅️" : "➡️", LOLA_X, y + 60);
+  ctx.font = "bold 30px sans-serif";
+  ctx.fillText(game.facing === "left" ? "←" : "→", LOLA_X, y + 60);
 
   if (game.carrying) {
     drawRoundedRect(LOLA_X - 30, y - 172, 60, 46, 16, "rgba(255,255,255,0.96)");
-    drawImageAsset(foodImages[game.carrying.id], game.carrying.emoji, LOLA_X - 22, y - 166, 44, 38);
+    drawImageAsset(foodImages[game.carrying.id], game.carrying.label, LOLA_X - 22, y - 166, 44, 38);
   }
 
   ctx.restore();
@@ -650,20 +586,14 @@ const drawPlates = () => {
 const drawHud = () => {
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.font = "bold 23px sans-serif";
-
-  ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = "#3b2a4a";
-  ctx.lineWidth = 4;
-
-  const hud = `Score: ${game.score}   Combo: x${game.combo}   Hearts: ${"💖".repeat(game.hearts)}`;
-  ctx.strokeText(hud, 24, 36);
-  ctx.fillText(hud, 24, 36);
-
+  scoreboard(ctx, game, "Score  "+game.score+"   Combo  ×"+game.combo);
+  ctx.strokeStyle="#432044";
+  ctx.lineWidth=5;
+  ctx.fillStyle="#fff3c5";
   ctx.textAlign = "center";
-  ctx.font = "bold 20px sans-serif";
+  ctx.font = '800 25px "Baloo 2", sans-serif';
 
-  const help = "↑↓ table   ← collect from oven   → serve / clear plate";
+  const help = game.carrying ? "Choose a table to serve the " + game.carrying.label.toLowerCase() : "Tap an oven to collect  •  Tap a table to serve or clear";
   ctx.strokeText(help, CANVAS_WIDTH / 2, 512);
   ctx.fillText(help, CANVAS_WIDTH / 2, 512);
 
@@ -712,48 +642,17 @@ const drawHud = () => {
   ctx.scale(customer.scale, customer.scale);
   ctx.translate(-CUSTOMER_X, -y);
 
-   // Card background (smaller)
-drawRoundedRect(CUSTOMER_X - 48, y - 48, 96, 100, 20, "white");
-
-// Character icon (smaller)
-drawImageAsset(
-  customerImages[customer.character],
-  "🙂",
-  CUSTOMER_X - 24,
-  y - 40,
-  48,
-  48
-);
-
-// Label
-ctx.font = "bold 12px sans-serif";
-ctx.fillStyle = "#5b316b";
-ctx.fillText("Wants", CUSTOMER_X, y + 6);
-
-// Food icon
-drawImageAsset(
-  foodImages[customer.treat.id],
-  customer.treat.emoji,
-  CUSTOMER_X - 14,
-  y + 10,
-  28,
-  28
-);
-
-// Patience bar
-drawRoundedRect(CUSTOMER_X - 36, y + 36, 72, 6, 999, "#ffe3f1");
-
-const patienceWidth =
-  (customer.patience / customer.maxPatience) * 72;
-
-drawRoundedRect(
-  CUSTOMER_X - 36,
-  y + 36,
-  Math.max(0, patienceWidth),
-  6,
-  999,
-  customer.patience > 45 ? "#22c55e" : "#f23b91"
-);
+    drawRoundedRect(CUSTOMER_X - 62, y - 42, 168, 88, 20, "#613047");
+    drawRoundedRect(CUSTOMER_X - 59, y - 39, 162, 81, 18, "#fff4cf");
+    ctx.save();
+    ctx.translate(CUSTOMER_X-20,y+25);
+    if (customer.character!=="ave")ctx.scale(.74,.74);
+    drawCast(ctx,{id:customer.character,x:0,y:0},game.frame/60);
+    ctx.restore();
+    drawImageAsset(foodImages[customer.treat.id], customer.treat.emoji, CUSTOMER_X + 24, y - 34, 62, 62);
+    drawRoundedRect(CUSTOMER_X - 43, y + 29, 128, 8, 4, "#e4ba9a");
+    drawRoundedRect(CUSTOMER_X - 43, y + 29, 128*customer.patience/customer.maxPatience, 8, 4,
+      customer.patience > 45 ? "#268366" : "#b02e50");
       ctx.restore();
 
   }
@@ -773,15 +672,21 @@ drawRoundedRect(
       drawEndScreen();
     };
 
-    let animationId;
 
-    const loop = () => {
-      update();
-      draw();
-      animationId = requestAnimationFrame(loop);
+
+    const serveByTouch = event => {
+      if(clock.paused || game.status !== "playing") return;
+      const {x,y} = pointerPoint(event);
+      const lane = LANES.findIndex(row => Math.abs(row.y - y) <= 47.5);
+      if(lane < 0) return;
+      moveLane(lane-game.selectedLane);
+      if(x < LOLA_X) collectFromOven();
+      else if(x >= TABLE_START_X) serveToCustomer();
     };
+    canvas.addEventListener("pointerdown",serveByTouch);
 
     const down = (event) => {
+      if(clock.paused || (event.target.closest?.("button") && ["Enter"," "].includes(event.key)))return;
       if (
         event.key === " " ||
         event.key === "Enter" ||
@@ -805,10 +710,11 @@ drawRoundedRect(
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
 
-    loop();
+    const stop=clock.run(update,draw);
 
     return () => {
-      cancelAnimationFrame(animationId);
+      stop();
+      canvas.removeEventListener("pointerdown",serveByTouch);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
@@ -817,7 +723,7 @@ drawRoundedRect(
   const restart = () => {
     playSound("start", 0.35);
 
-    keys.current = {};
+    clock.tasks=[]; keys.current = {};
 
     setScore(0);
     setHearts(3);
@@ -866,7 +772,7 @@ drawRoundedRect(
 
         <div className="lola-baking-actions">
           <span>Table: {laneDisplay}</span>
-          <span>Holding: {holding ? holding.emoji : "None"}</span>
+          <span>Holding: {holding ? holding.label : "None"}</span>
           <span>Score: {score}</span>
           <span>Combo: x{combo}</span>
           <span>Hearts: {"💖".repeat(hearts)}</span>
@@ -891,6 +797,7 @@ drawRoundedRect(
 
       <canvas ref={canvasRef} className="lola-baking-canvas" />
 
+      <Pad keys={keys} />
       {status !== "playing" && (
         <p className={`rainbow-run-message ${status === "won" ? "win" : "lost"}`}>
           {status === "won"

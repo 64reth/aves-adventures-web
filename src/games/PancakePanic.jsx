@@ -1,3 +1,8 @@
+import { pixel } from "./pixels";
+import { scoreboard, reward, pointerPoint } from "./scoreboard";
+import {drawFriend} from "../friends"
+import Pad from "./Pad"
+import {useClock} from "./clock"
 import { useEffect, useRef, useState } from "react";
 import { playSound } from "../utils/audio";
 
@@ -18,6 +23,7 @@ export default function PancakePanic() {
   const [hearts, setHearts] = useState(3);
   const [status, setStatus] = useState("playing");
 
+  const clock=useClock(keys)
   useEffect(() => {
     playSound("start", 0.35);
 
@@ -30,8 +36,7 @@ export default function PancakePanic() {
     const bg = new Image();
     bg.src = "/assets/games/pancake-panic-bg.png";
 
-    const pancakeSprite = new Image();
-    pancakeSprite.src = "/assets/characters/pancake/pancake-sprite-sheet.png";
+
 
     const logImg = new Image();
     logImg.src = "/assets/games/pancake-panic/log-obstacle.png";
@@ -121,6 +126,14 @@ export default function PancakePanic() {
       game.speed = Math.min(MAX_SPEED, game.speed + SPEED_RAMP);
       game.bgScroll += game.speed;
 
+      const goal=keys.current.goal;
+      if (goal) {
+        const dx=goal.x-game.player.x-40, dy=goal.y-game.player.y-40;
+        const scale=Math.min(1, 8/Math.max(1,Math.hypot(dx,dy)));
+        game.player.x+=dx*scale;
+        game.player.y+=dy*scale;
+        if(Math.hypot(dx,dy)<8) delete keys.current.goal;
+      }
       if (keys.current.ArrowLeft || keys.current.a) game.player.x -= 6;
       if (keys.current.ArrowRight || keys.current.d) game.player.x += 6;
       if (keys.current.ArrowUp || keys.current.w) game.player.y -= 4;
@@ -168,6 +181,7 @@ export default function PancakePanic() {
           playSound("ok", 0.4);
 
           drop.collected = true;
+          game.reward={x:drop.x+29, y:drop.y, frame:game.frame,label:"+5"};
 
           const oldScore = Math.floor(game.score);
           game.score += 5;
@@ -225,49 +239,19 @@ export default function PancakePanic() {
         ctx.globalAlpha = 0.45;
       }
 
-      if (pancakeSprite.complete && pancakeSprite.naturalWidth > 0) {
-        const cols = 3;
-        const rows = 2;
-        const frameWidth = pancakeSprite.width / cols;
-        const frameHeight = pancakeSprite.height / rows;
-
-        const frame = Math.floor(game.frame / 8) % 6;
-        const frameX = frame % cols;
-        const frameY = Math.floor(frame / cols);
-
-        ctx.drawImage(
-          pancakeSprite,
-          frameX * frameWidth,
-          frameY * frameHeight,
-          frameWidth,
-          frameHeight,
-          p.x - 8,
-          p.y - 18,
-          95,
-          90
-        );
-      } else {
-        ctx.font = "76px sans-serif";
-        ctx.fillText("🥞", p.x, p.y + 70);
-      }
-
+      ctx.imageSmoothingEnabled=false
+      ctx.translate(p.x+p.w/2,p.y+p.h)
+      ctx.scale(2,2)
+      drawFriend(ctx,{id:"pancake",x:0,y:0,facing:keys.current.ArrowLeft||keys.current.a?-1:1,moving:true},game.frame/60,false)
       ctx.restore();
     };
 
-    const drawHud = () => {
-      const displayScore = String(Math.floor(game.score)).padStart(3, "0");
-
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#3b2a4a";
-      ctx.lineWidth = 4;
-
-      ctx.strokeText(`Score: ${displayScore}`, 24, 40);
-      ctx.fillText(`Score: ${displayScore}`, 24, 40);
-
-      ctx.strokeText(`Hearts: ${"💛".repeat(game.hearts)}`, 230, 40);
-      ctx.fillText(`Hearts: ${"💛".repeat(game.hearts)}`, 230, 40);
+    const steer = (e) => {
+      if (!clock.paused && game.status === "playing") keys.current.goal = pointerPoint(e);
     };
+    const drag = e => { if (e.buttons) steer(e) };
+    canvas.addEventListener("pointerdown", steer);
+    canvas.addEventListener("pointermove", drag);
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -275,10 +259,20 @@ export default function PancakePanic() {
       drawBackground();
 
       for (const drop of game.syrup) {
+        ctx.save();
+        ctx.shadowColor="#fff8ab";
+        ctx.shadowBlur=15+4*Math.sin(game.frame/8);
         drawImageOrFallback(drop.img, "🍯", drop.x, drop.y, drop.w, drop.h);
+        ctx.shadowBlur=0;
+        pixel(ctx,'sparkles',drop.x+drop.w-4,drop.y+8,Math.floor(game.frame/12)%2?22:16);
+        ctx.restore();
       }
 
       for (const obs of game.obstacles) {
+        ctx.fillStyle="#60364750";
+        ctx.beginPath();
+        ctx.ellipse(obs.x+obs.w/2, obs.y+obs.h-5, obs.w*0.44, 7, 0, 0, Math.PI*2);
+        ctx.fill();
         const fallback =
           obs.type === "cactus" ? "🌵" : obs.type === "log" ? "🪵" : "🪨";
 
@@ -286,7 +280,8 @@ export default function PancakePanic() {
       }
 
       drawPlayer();
-      drawHud();
+      reward(ctx, game);
+      scoreboard(ctx, game, "Score  " + Math.floor(game.score));
 
       if (game.status === "won" || game.status === "lost") {
         ctx.fillStyle = "rgba(255,255,255,0.86)";
@@ -307,15 +302,10 @@ export default function PancakePanic() {
       }
     };
 
-    let anim;
 
-    const loop = () => {
-      update();
-      draw();
-      anim = requestAnimationFrame(loop);
-    };
 
     const down = (e) => {
+      if(clock.paused || (e.target.closest?.("button") && ["Enter"," "].includes(e.key)))return;
       if (
         e.key === " " ||
         e.key === "ArrowUp" ||
@@ -326,6 +316,7 @@ export default function PancakePanic() {
         e.preventDefault();
       }
 
+      delete keys.current.goal;
       keys.current[e.key] = true;
     };
 
@@ -336,10 +327,12 @@ export default function PancakePanic() {
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
 
-    loop();
+    const stop=clock.run(update,draw);
 
     return () => {
-      cancelAnimationFrame(anim);
+      stop();
+      canvas.removeEventListener("pointerdown", steer);
+      canvas.removeEventListener("pointermove", drag);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
@@ -360,6 +353,7 @@ export default function PancakePanic() {
     if (!game) return;
 
     game.frame = 0;
+    game.reward=null;
     game.score = 0;
     game.hearts = 3;
     game.speed = START_SPEED;
@@ -399,6 +393,7 @@ export default function PancakePanic() {
 
       <canvas ref={canvasRef} className="rainbow-run-canvas" />
 
+      <Pad keys={keys} />
       {status === "won" && (
         <p className="rainbow-run-message win">Pancake made it up the path!</p>
       )}

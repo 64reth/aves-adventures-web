@@ -2758,4 +2758,7 @@ button {
   color: white;
   font-weight: 1000;
   cursor: pointer;
-}
+}.boba-stage .boba-player{width:12.5%;height:21.1538%;bottom:3.4615%}
+.boba-stage .falling-boba{width:5.278%;height:7.308%}
+.boba-stage .boba-game-over{z-index:6}
+.cake-card:focus-visible{outline:4px solid #63233b}

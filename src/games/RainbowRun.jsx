@@ -1,3 +1,7 @@
+import { pixel } from "./pixels";
+import { scoreboard, reward } from "./scoreboard";
+import Pad from "./Pad"
+import {useClock} from "./clock"
 import { useEffect, useRef, useState } from "react";
 import { playSound } from "../utils/audio";
 
@@ -35,6 +39,7 @@ export default function RainbowRun() {
   const [hearts, setHearts] = useState(3);
   const [status, setStatus] = useState("playing");
 
+  const clock=useClock(keys)
   useEffect(() => {
     playSound("start", 0.35);
 
@@ -45,7 +50,7 @@ export default function RainbowRun() {
     canvas.height = CANVAS_HEIGHT;
 
     const aveSprite = new Image();
-    aveSprite.src = "/assets/characters/ave/ave-sprite-sheet.png";
+    aveSprite.src = "/world/ave.png";
     aveSpriteRef.current = aveSprite;
 
     const bgImage = new Image();
@@ -79,7 +84,7 @@ export default function RainbowRun() {
         { x: 420, y: 340, w: 150, h: 20 },
         { x: 720, y: 290, w: 150, h: 20 },
       ],
-      stars: [],
+      stars: [{x: 276,y: 376,r: 19},{x: 490,y: 285,r: 19},{x: 785,y: 230,r: 19}],
       clouds: [],
     };
 
@@ -88,8 +93,8 @@ export default function RainbowRun() {
     const spawnStar = () => {
       game.stars.push({
         x: canvas.width + 40,
-        y: 180 + Math.random() * 180,
-        r: 14,
+        y: 245 + Math.random() * 112,
+        r: 19,
         collected: false,
       });
     };
@@ -121,28 +126,9 @@ export default function RainbowRun() {
       }
 
       if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-        const cols = 6;
-        const rows = 2;
-        const frameWidth = sprite.width / cols;
-        const frameHeight = sprite.height / rows;
-
-        const runFrame = Math.floor(game.frame / 8) % 6;
-        const jumpFrame = game.player.vy < 0 ? 4 : 5;
-
-        const frameX = game.player.grounded ? runFrame : jumpFrame;
-        const frameY = game.player.grounded ? 1 : 0;
-
-        ctx.drawImage(
-          sprite,
-          frameX * frameWidth,
-          frameY * frameHeight,
-          frameWidth,
-          frameHeight,
-          p.x - 28,
-          p.y - 34,
-          100,
-          120
-        );
+        const frame=p.grounded?Math.floor(game.frame/7)%4:p.vy<0?1:3
+        ctx.imageSmoothingEnabled=false
+        ctx.drawImage(sprite,frame*48,(keys.current.ArrowLeft||keys.current.a?1:2)*56,48,56,p.x-15,p.y+p.h-81,72,84)
       } else {
         drawRoundedRect(p.x, p.y, p.w, p.h, 16, "#ff8fd8");
       }
@@ -151,39 +137,18 @@ export default function RainbowRun() {
     };
 
     const drawStar = (s) => {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.fillStyle = "#ffe66d";
-      ctx.strokeStyle = "#3b2a4a";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-
-      for (let i = 0; i < 10; i++) {
-        const radius = i % 2 === 0 ? s.r : s.r / 2;
-        const angle = (Math.PI * 2 * i) / 10 - Math.PI / 2;
-        ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
-      }
-
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      // Keep collision centres fixed while the two corner glints exchange places.
+      const glint = Math.floor((game.frame+s.y)/14)%2 ? 1 : -1;
+      pixel(ctx,"star",s.x,s.y,42);
+      pixel(ctx,"sparkles",s.x+glint*19,s.y-15,18);
     };
 
     const drawCloud = (c) => {
-      ctx.fillStyle = "#8b8fa3";
-      ctx.strokeStyle = "#3b2a4a";
-      ctx.lineWidth = 3;
-
-      ctx.beginPath();
-      ctx.arc(c.x + 16, c.y + 22, 16, 0, Math.PI * 2);
-      ctx.arc(c.x + 34, c.y + 14, 20, 0, Math.PI * 2);
-      ctx.arc(c.x + 52, c.y + 22, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#6d7088";
-      ctx.fillRect(c.x + 10, c.y + 22, 54, 18);
+      const x=c.x+c.w/2;
+      const y=c.y+c.h/2;
+      pixel(ctx,"storm",x,y-4,68,48);
+      // A short flash of colour confined to the cloud's lower edge, no extra hitbox.
+      pixel(ctx,"bolt",x+8,y+11,19,Math.floor(game.frame/13)%2?22:16);
     };
 
     const rectHit = (a, b) =>
@@ -265,9 +230,10 @@ export default function RainbowRun() {
       if (keys.current.ArrowRight || keys.current.d) game.player.x += 5;
 
       if (
-        (keys.current.ArrowUp || keys.current.w || keys.current[" "]) &&
+        (keys.current.ArrowUp || keys.current.w || keys.current[" "] || game.jumpUntil >= game.frame) &&
         (game.player.grounded || game.coyoteTime > 0)
       ) {
+        game.jumpUntil = 0;
         playSound("jump", 0.35);
         game.player.vy = JUMP_FORCE;
         game.player.grounded = false;
@@ -286,7 +252,7 @@ export default function RainbowRun() {
           game.player.x + game.player.w > platform.x &&
           game.player.x < platform.x + platform.w &&
           game.player.y + game.player.h > platform.y &&
-          game.player.y + game.player.h < platform.y + platform.h + 18 &&
+          game.player.y + game.player.h - game.player.vy <= platform.y + 1 &&
           game.player.vy >= 0
         ) {
           game.player.y = platform.y - game.player.h;
@@ -303,11 +269,13 @@ export default function RainbowRun() {
 
       const lastPlatform = game.platforms[game.platforms.length - 1];
 
-      if (lastPlatform.x < canvas.width - 250) {
+      // A jump covers about 90 units without steering. Keep each gap
+      // short enough for tap-only play, including uphill landings.
+      if (lastPlatform.x + lastPlatform.w < canvas.width + 30) {
         game.platforms.push({
-          x: canvas.width + Math.random() * 180,
-          y: 280 + Math.random() * 120,
-          w: 130 + Math.random() * 90,
+          x: lastPlatform.x + lastPlatform.w + 30 + Math.random() * 27,
+          y: Math.max(285, Math.min(418, lastPlatform.y + Math.random() * 132 - 66)),
+          w: 170 + Math.random() * 100,
           h: 20,
         });
       }
@@ -325,6 +293,7 @@ export default function RainbowRun() {
           playSound("collect", 0.4);
 
           star.collected = true;
+          game.reward = {x:star.x, y:star.y, frame:game.frame,label:"+1"};
           game.score += 1;
 
           if (game.score % 10 === 0) {
@@ -379,8 +348,17 @@ export default function RainbowRun() {
       }
 
       for (const platform of game.platforms) {
-        drawRoundedRect(platform.x, platform.y, platform.w, platform.h, 14, "#a98cff");
-        drawRoundedRect(platform.x, platform.y - 8, platform.w, 10, 14, "#ffb3e6");
+        const {x,y,w,h} = platform;
+        drawRoundedRect(x, y-2, w, h+6, 10, "#582c60");
+        drawRoundedRect(x+3, y+1, w-6, h, 8, "#9161b0");
+        drawRoundedRect(x+3, y+1, w-6, 12, 6, "#fc85af");
+        drawRoundedRect(x+5, y+1, w-10, 5, 3, "#fff4c2");
+        for(let i=12; i<w-14; i+=34){
+          drawRoundedRect(x+i, y+7, 13, 9, 5, "#ff88b4");
+          drawRoundedRect(x+i, y+7, 6, 3, 1, "#ffdda1");
+          if(h>40)pixel(ctx,'rainbow',x+i+6,y+43,29);
+          else pixel(ctx,'sparkles',x+i+16,y+14,12);
+        }
       }
 
       for (const star of game.stars) drawStar(star);
@@ -388,10 +366,8 @@ export default function RainbowRun() {
 
       drawPlayer();
 
-      ctx.fillStyle = "#3b2a4a";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(`Score: ${game.score}`, 24, 36);
-      ctx.fillText(`Hearts: ${"💖".repeat(game.hearts)}`, 170, 36);
+      reward(ctx, game);
+      scoreboard(ctx, game, "Stars  " + game.score + " / " + WIN_SCORE);
 
       if (game.checkpointMessageTimer > 0) {
         ctx.save();
@@ -424,15 +400,10 @@ export default function RainbowRun() {
       }
     };
 
-    let animationId;
 
-    const loop = () => {
-      update();
-      draw();
-      animationId = requestAnimationFrame(loop);
-    };
 
     const down = (e) => {
+      if(clock.paused || (e.target.closest?.("button") && ["Enter"," "].includes(e.key)))return;
       if (
         e.key === " " ||
         e.key === "ArrowUp" ||
@@ -453,10 +424,10 @@ export default function RainbowRun() {
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
 
-    loop();
+    const stop=clock.run(update,draw);
 
     return () => {
-      cancelAnimationFrame(animationId);
+      stop();
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
@@ -484,6 +455,8 @@ export default function RainbowRun() {
     game.status = "playing";
     game.invincible = 0;
     game.frame = 0;
+    game.jumpUntil = 0;
+    game.reward = null;
     game.coyoteTime = 0;
     game.checkpointScore = 0;
     game.checkpointMessage = "";
@@ -529,8 +502,12 @@ export default function RainbowRun() {
         </button>
       </div>
 
-      <canvas ref={canvasRef} className="rainbow-run-canvas" />
+      <canvas ref={canvasRef} className="rainbow-run-canvas" aria-label="Tap to jump or use the up arrow" onPointerDown={()=>{
+        const game=gameRef.current;
+        if(game && !clock.paused)game.jumpUntil=game.frame+9;
+      }} />
 
+      <Pad keys={keys} jump/>
       {status === "won" && (
         <p className="rainbow-run-message win">
           You collected enough rainbow stars!
