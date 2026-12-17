@@ -25,6 +25,7 @@ export async function exportMedia() {
   for (const item of [...list, ...catalogue.map((path) => path.slice(1))]) {
     if (
       item !== "_headers" &&
+      item !== "manifest.webmanifest" &&
       !/^(?:world|assets|library)\/(?:[\w-]+\/)*[\w-]+\.(?:png|webp|txt|wav|mp3)$/.test(
         item,
       )

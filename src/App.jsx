@@ -13,6 +13,7 @@ import { playMusic, stopMusic, playSound, setSound } from "./utils/audio";
 import "./world.css";
 import Wayfinder from "./Wayfinder";
 import { games } from "./games/lineup";
+import Immersion from "./Mobile";
 const Arcade = lazy(() => import("./Arcade"));
 const Rooms = lazy(() => import("./Rooms"));
 const here = () => location.pathname.replace(/\/$/, "") || "/";
@@ -127,6 +128,7 @@ export default function App() {
             <TrailBook path={path} journal={journal} />
           )}
           <Wayfinder path={path} go={go} />
+          <Immersion />
           <button
             className="sound"
             aria-label={sound ? "Sound on" : "Sound off"}

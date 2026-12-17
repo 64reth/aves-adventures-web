@@ -3,6 +3,25 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { workshops, colours, light } from "./ingredients";
 function Rack({ name, items, picks, choose }) {
   const strip = useRef();
+  const recent = useRef(null);
+  useEffect(() => {
+    if (!document.documentElement.hasAttribute("data-phone")) return;
+    const observer = new ResizeObserver(() => {
+      const item = recent.current;
+      if (item?.matches("[aria-pressed=true],:focus"))
+        reveal({ currentTarget: item });
+    });
+    observer.observe(strip.current);
+    return () => observer.disconnect();
+  }, []);
+  function reveal(event) {
+    if (!document.documentElement.hasAttribute("data-phone")) return;
+    recent.current = event.currentTarget;
+    const row = strip.current.getBoundingClientRect();
+    const item = event.currentTarget.getBoundingClientRect();
+    if (item.left < row.left + 5 || item.right > row.right - 5)
+      strip.current.scrollBy({ left: item.left - row.left - 5 });
+  }
   const step = (sign) =>
     strip.current.scrollBy({ left: sign * strip.current.clientWidth * 0.8 });
   return (
@@ -29,7 +48,11 @@ function Rack({ name, items, picks, choose }) {
           <button
             key={item}
             aria-pressed={picks.includes(item)}
-            onClick={() => choose(item)}
+            onFocus={reveal}
+            onClick={(event) => {
+              reveal(event);
+              choose(item);
+            }}
           >
             {colours[item] && (
               <span style={{ backgroundColor: colours[item] }} />

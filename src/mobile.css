@@ -1,0 +1,188 @@
+html[data-phone] {
+  --top: max(7px, env(safe-area-inset-top));
+  --bottom: max(11px, env(safe-area-inset-bottom));
+  --right: max(7px, env(safe-area-inset-right));
+  --left: max(7px, env(safe-area-inset-left));
+  --usable: calc(var(--play-height, 100dvh) - var(--top) - var(--bottom));
+}
+[data-phone] .shell.exploring {
+  height: var(--play-height, 100dvh);
+  min-height: 0;
+}
+[data-phone] .tools {
+  right: var(--right);
+  gap: 4px;
+}
+[data-phone] .tools .sound {
+  width: 44px;
+  min-height: 44px;
+}
+[data-phone] .room-exit {
+  bottom: var(--bottom);
+}
+[data-phone] .hideaway > h1 {
+  display: none;
+}
+[data-phone]
+  .shell:has(.story-talk[open])
+  :is(.tools, .room-floor button, .room-exit) {
+  visibility: hidden;
+}
+[data-phone] :is(.trail-book, .atlas, .story-talk) {
+  max-height: var(--usable);
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+[data-phone] .story-talk {
+  bottom: var(--bottom);
+}
+[data-phone] .story-talk .work-frame {
+  grid-template-columns: 80px minmax(0, 1fr);
+  padding: 8px;
+  gap: 6px;
+}
+[data-phone] .work-frame .story-script {
+  padding-right: 42px;
+}
+[data-phone] .work-frame .workshop {
+  grid-column: 1/-1;
+  grid-row: auto;
+  padding: 0;
+  max-height: calc(var(--usable) - 124px);
+  overflow: auto;
+}
+[data-phone] .workshop .ingredient-rack {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+[data-phone] .ingredient-rack b {
+  grid-column: 1/-1;
+  font-size: 14px;
+  line-height: 1.1;
+}
+[data-phone] :is(.ingredient-strip, .stamp-inks, .story-wheels) {
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 5px;
+  gap: 6px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 5px;
+}
+[data-phone] :is(.ingredient-strip, .stamp-inks, .story-wheels) > button {
+  flex: none;
+  width: max-content;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  scroll-margin: 0;
+}
+[data-phone] .ingredient-strip button span {
+  flex: none;
+}
+[data-phone] .story-talk .story-script {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 365px) {
+  [data-phone] .tools .atlas-open {
+    font-size: 0;
+    gap: 0;
+    min-width: 44px;
+  }
+}
+@media (orientation: landscape) {
+  [data-phone] .story-talk {
+    margin: auto 0;
+    inset: var(--top) var(--right) var(--bottom) auto;
+    width: min(460px, 50vw);
+  }
+  [data-phone] .story-talk .work-frame {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px;
+  }
+  [data-phone] .work-frame .story-medal {
+    display: none;
+  }
+  [data-phone] .work-frame .story-script {
+    min-height: 44px;
+    display: grid;
+    align-content: center;
+  }
+  [data-phone] .work-frame .workshop {
+    max-height: calc(var(--usable) - 84px);
+  }
+  [data-phone] .creative-desk[open] {
+    width: min(760px, calc(100vw - var(--left) - var(--right)));
+    display: grid;
+    grid-template-columns: 45% minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+  }
+  [data-phone]
+    .creative-desk
+    > :is(h2, p, .stamp-inks, .story-wheels, .trail-primary) {
+    grid-column: 2;
+    margin: 3px auto;
+    max-width: 100%;
+  }
+  [data-phone] .creative-desk h2 {
+    padding-right: 42px;
+    font-size: 19px;
+  }
+  [data-phone] .creative-desk :is(.tiny-card, .tiny-scene) {
+    grid-area: 1/1/6/2;
+    position: sticky;
+    top: 0;
+    margin: 0;
+    padding: 4px;
+  }
+  [data-phone] .tiny-card p {
+    margin: 2px;
+  }
+  [data-phone] .creative-desk .sticker-sheet button {
+    min-height: 44px;
+    padding: 0;
+  }
+  [data-phone] .creative-desk .sticker-sheet img {
+    width: 40px;
+    height: 40px;
+  }
+}
+[data-phone] .creative-desk h2 {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0 50px;
+  margin-top: 0;
+}
+[data-phone] .creative-desk .fold {
+  top: 7px;
+  right: 7px;
+}
+[data-phone] .creative-desk .tiny-scene {
+  min-width: 0;
+}
+[data-phone] .story-talk .story-script {
+  padding-right: 46px;
+}
+[data-phone] .workshop .ingredient-rack > button {
+  min-width: 44px;
+}
+@media (orientation: landscape) {
+  [data-phone] .creative-desk[open] {
+    padding-block: 5px;
+  }
+  [data-phone] .creative-desk h2 {
+    margin-bottom: 0;
+  }
+  [data-phone] .creative-desk p {
+    line-height: 1.1;
+  }
+  [data-phone] .creative-desk .trail-primary {
+    margin-block: 2px;
+  }
+}

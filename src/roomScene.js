@@ -629,6 +629,15 @@ export function roomScene(stage, room, choose, preview) {
     }
     view.ox = Math.round(camera.x - w / 2);
     view.oy = Math.round(camera.y - h / 2);
+    // Keep the live counter in the open half of a landscape phone.
+    if (
+      document.documentElement.hasAttribute("data-phone") &&
+      w > h &&
+      canvas.closest(".hideaway").querySelector(".story-talk[open] .work-frame")
+    ) {
+      view.ox = Math.round(station.x - w * 0.25);
+      view.oy = Math.round(station.y - 82 - h * 0.48);
+    }
     c.setTransform(1, 0, 0, 1, -view.ox, -view.oy);
     c.drawImage(floor, -350, -300);
     if (!desk) activity(preview.getContext("2d"), id, base, finish, t, recipe);
