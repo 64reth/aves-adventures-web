@@ -629,14 +629,26 @@ export function roomScene(stage, room, choose, preview) {
     }
     view.ox = Math.round(camera.x - w / 2);
     view.oy = Math.round(camera.y - h / 2);
-    // Keep the live counter in the open half of a landscape phone.
+    // Pan only while creating. Keep the established room scale.
     if (
       document.documentElement.hasAttribute("data-phone") &&
-      w > h &&
-      canvas.closest(".hideaway").querySelector(".story-talk[open] .work-frame")
+      (stage.querySelector(".story-talk[open] .work-frame") ||
+        (w <= h && stage.querySelector(".creative-desk[open]")))
     ) {
-      view.ox = Math.round(station.x - w * 0.25);
-      view.oy = Math.round(station.y - 82 - h * 0.48);
+      if (w > h) {
+        view.ox = Math.round(station.x - w * 0.25);
+        view.oy = Math.round(station.y - 82 - h * 0.48);
+      } else {
+        const ribbon = stage.querySelector(
+          ".story-talk[open],.creative-desk[open]",
+        );
+        const available =
+          (ribbon.getBoundingClientRect().top -
+            canvas.getBoundingClientRect().top) /
+          view.scale;
+        view.ox = Math.round(station.x - w * 0.58);
+        view.oy = Math.round(station.y - (desk ? 68 : 82) - available * 0.52);
+      }
     }
     c.setTransform(1, 0, 0, 1, -view.ox, -view.oy);
     c.drawImage(floor, -350, -300);

@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 import { workshops, colours, light } from "./ingredients";
-function Rack({ name, items, picks, choose }) {
+const phonePortrait =
+  "(pointer:coarse) and (max-width:600px) and (orientation:portrait)";
+function Rack({ active, name, items, picks, choose }) {
   const strip = useRef();
   const recent = useRef(null);
   useEffect(() => {
@@ -25,7 +27,12 @@ function Rack({ name, items, picks, choose }) {
   const step = (sign) =>
     strip.current.scrollBy({ left: sign * strip.current.clientWidth * 0.8 });
   return (
-    <div className="ingredient-rack" role="group" aria-label={name}>
+    <div
+      className="ingredient-rack"
+      data-current={active}
+      role="group"
+      aria-label={name}
+    >
       <b>{name}</b>
       <button aria-label={"Previous " + name} onClick={() => step(-1)}>
         <ChevronLeft size={20} />
@@ -48,7 +55,10 @@ function Rack({ name, items, picks, choose }) {
           <button
             key={item}
             aria-pressed={picks.includes(item)}
-            onFocus={reveal}
+            // Moving a partly visible touch target on focus can cancel its click.
+            onFocus={(event) => {
+              if (event.currentTarget.matches(":focus-visible")) reveal(event);
+            }}
             onClick={(event) => {
               reveal(event);
               choose(item);
@@ -71,6 +81,17 @@ export default function Workshop({ id, controller, finish }) {
   const kit = workshops[id];
   const [recipe, change] = useState({});
   const [last, react] = useState(null);
+  const [portrait, setPortrait] = useState(
+    () => matchMedia(phonePortrait).matches,
+  );
+  useEffect(() => {
+    const media = matchMedia(phonePortrait);
+    const sync = () => setPortrait(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  const [category, select] = useState(kit.racks[0][0]);
+  const [folded, fold] = useState(false);
   const glow = light(recipe.Lights);
   const enough =
     id === "lab"
@@ -97,7 +118,31 @@ export default function Workshop({ id, controller, finish }) {
     react(removing ? null : item);
   }
   return (
-    <div className="workshop">
+    <div className="workshop" data-folded={folded}>
+      {portrait && (
+        <>
+          {" "}
+          <button
+            className="ribbon-toggle"
+            aria-expanded={!folded}
+            aria-label={folded ? "Expand controls" : "Minimise controls"}
+            onClick={() => fold(!folded)}
+          >
+            <ChevronDown />
+          </button>
+          <div className="ribbon-tabs" role="group" aria-label="Categories">
+            {kit.racks.map(([name]) => (
+              <button
+                key={name}
+                aria-pressed={category === name}
+                onClick={() => select(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <p aria-live="polite">
         {id === "lab" ? glow + " · " : ""}
         {kit.responses[id === "lab" ? glow : last] ||
@@ -106,6 +151,7 @@ export default function Workshop({ id, controller, finish }) {
       {kit.racks.map(([name, ...items]) => (
         <Rack
           key={name}
+          active={category === name}
           name={name}
           items={items}
           picks={recipe[name] || []}
