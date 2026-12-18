@@ -1,4 +1,5 @@
 import "./rooms.css";
+import { useSeasons, Festival } from "./season/Festival";
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import "@fontsource/baloo-2/latin-700.css";
@@ -18,6 +19,7 @@ const Arcade = lazy(() => import("./Arcade"));
 const Rooms = lazy(() => import("./Rooms"));
 const here = () => location.pathname.replace(/\/$/, "") || "/";
 const links = {
+  "/plaza": "Season’s Plaza",
   "/": "Adventure Square",
   "/lane": "Village Lane",
   "/books": "Storybook Shop",
@@ -81,9 +83,10 @@ export default function App() {
     window.scrollTo(0, 0);
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [path]);
+  const festival = useSeasons(path, go, started && sound);
   useEffect(() => {
     setSound(sound);
-    if (!sound || !started || gameId) return;
+    if (!sound || !started || gameId || festival.music) return;
     const play = () =>
       document.hidden
         ? stopMusic()
@@ -96,7 +99,7 @@ export default function App() {
       stopMusic();
       document.removeEventListener("visibilitychange", play);
     };
-  }, [sound, started, isStreet(path), gameId]);
+  }, [sound, started, isStreet(path), gameId, festival.music]);
   const onSound = () => {
     try {
       localStorage.setItem("ave-sound", sound ? "no" : "yes");
@@ -106,6 +109,7 @@ export default function App() {
     if (!sound) playSound("select", 0.15);
   };
   const world =
+    path === "/plaza" ||
     room ||
     arcade ||
     path === "/notice" ||
@@ -155,6 +159,9 @@ export default function App() {
           </Suspense>
         ) : world ? (
           <World
+            plaza={path === "/plaza"}
+            season={festival.theme}
+            onStation={festival.station}
             cross={cross}
             returnFrom={history.state?.door}
             notice={path === "/notice"}
@@ -166,6 +173,7 @@ export default function App() {
           <Library path={path} go={go} />
         )}
       </main>
+      <Festival {...festival} />
     </div>
   );
 }

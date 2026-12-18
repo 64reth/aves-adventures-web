@@ -111,7 +111,10 @@ export default function Wayfinder({ path, go }) {
             </a>
           ))}
         </div>
-        <div className="stamps">
+        <div className="stamps" style={{ flexWrap: "wrap" }}>
+          <a href="/plaza" onClick={visit}>
+            Season’s Plaza
+          </a>
           <a href="/notice" onClick={visit}>
             Noticeboard
           </a>

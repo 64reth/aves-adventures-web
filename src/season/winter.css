@@ -1,0 +1,138 @@
+.winter-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  touch-action: none;
+  height: clamp(140px, 41dvh, 360px);
+  margin: 6px auto;
+  user-select: none;
+  background:
+    url("/world/pine.png") left bottom / 24% auto no-repeat,
+    url("/world/pine.png") right bottom / 28% auto no-repeat,
+    linear-gradient(#191f50, #495fa2 48%, #97dee6 81%, #e6fcff 82%, #c5e4ff);
+}
+.winter-stage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #fffe 1px, transparent 2px) 0 0/37px 43px,
+    radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/59px 61px;
+  animation: winter-fall 5s linear infinite;
+}
+.winter-stage strong {
+  position: absolute;
+  top: 3%;
+  left: 4%;
+  background: #28183dca;
+  color: white;
+  border-radius: 16px;
+  padding: 2px 10px;
+  pointer-events: none;
+}
+.winter-flake {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 30px/1 sans-serif;
+  color: white;
+  text-shadow: 0 2px 4px #0d1752;
+}
+.winter-basket {
+  position: absolute;
+  transform: translateX(-50%);
+  bottom: 3%;
+  width: 21%;
+  height: 12%;
+  border-radius: 5px 5px 18px 18px;
+  background: repeating-linear-gradient(45deg, #a44b24 0 6px, #d37639 6px 11px);
+  border-top: 6px solid #ffd87c;
+  box-shadow: 0 3px #65332c;
+}
+.winter-basket span {
+  position: absolute;
+  bottom: 65%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fffbd8;
+  font-size: 24px;
+  text-shadow: 0 0 5px #de6523;
+  animation: winter-pop 0.4s;
+}
+.winter-show .winter-stage {
+  height: auto;
+  width: min(100%, 70dvh);
+  aspect-ratio: 1.6;
+}
+.winter-stage svg {
+  display: block;
+}
+.winter-stage img,
+.winter-ave {
+  position: absolute;
+  bottom: 2%;
+  width: 11%;
+  height: 31%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+  animation: winter-arrive 1.4s backwards;
+}
+.winter-ave {
+  left: 39%;
+  width: 17%;
+  height: auto;
+  aspect-ratio: 48/56;
+  background: url("/world/ave-idle.png") 0 0/400% 400%;
+  animation-duration: 2.8s;
+}
+.winter-light {
+  opacity: 0.46;
+}
+.lit .winter-light {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px gold);
+  animation: winter-glow 0.7s alternate infinite;
+}
+.lit .winter-light:nth-child(odd) {
+  animation-delay: 0.5s;
+}
+.lit img,
+.lit .winter-ave {
+  animation: winter-hop 0.55s ease-out infinite alternate;
+}
+@keyframes winter-hop {
+  to {
+    transform: translateY(-12%);
+  }
+}
+@keyframes winter-glow {
+  to {
+    filter: drop-shadow(0 0 7px gold) brightness(1.6);
+  }
+}
+@keyframes winter-arrive {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes winter-pop {
+  from {
+    bottom: 130%;
+    opacity: 0.2;
+  }
+}
+@keyframes winter-fall {
+  to {
+    background-position:
+      0 43px,
+      0 61px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-stage *,
+  .winter-stage:before {
+    animation: none !important;
+  }
+}

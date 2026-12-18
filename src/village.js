@@ -40,7 +40,8 @@ export const squareStops = [
 ];
 // Keep the walking and camera coordinates continuous. Only lookups wrap.
 export const laneOrigin = 768;
-export const worldWidth = 2 * laneOrigin;
+export const plazaOrigin = 2 * laneOrigin;
+export const worldWidth = 3 * laneOrigin;
 export const worldHeight = 624;
 export const wrap = (n, size) => n - Math.floor(n / size) * size;
 export const nearest = (value, reference, size) =>
@@ -128,7 +129,8 @@ export const outdoorStops = [
     x: stop.x + laneOrigin,
   })),
 ];
-export const isStreet = (path) => path === "/" || path === "/lane";
+export const isStreet = (path) =>
+  path === "/" || path === "/lane" || path === "/plaza";
 export function doorstep(path) {
   const s = outdoorStops.find(
     (s) => s.to === path && !s.book && !isStreet(s.to),

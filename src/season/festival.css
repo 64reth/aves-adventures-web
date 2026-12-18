@@ -1,0 +1,184 @@
+.plaza .guide {
+  display: none;
+}
+.fest-launch,
+.fest-trail,
+.fest-find,
+.festival header button,
+.fest-btn,
+.fest-talk button,
+.fest-grid button {
+  font:
+    800 17px/1.2 "Baloo 2",
+    sans-serif;
+  background: #fff3d0;
+  color: #60253d;
+  border: 2px solid #652e48;
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 6px 13px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 -4px #edc682,
+    0 3px #41213955;
+}
+.fest-launch,
+.fest-trail,
+.fest-find {
+  position: fixed;
+  z-index: 6;
+  bottom: max(env(safe-area-inset-bottom), 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.fest-trail,
+.fest-find {
+  bottom: auto;
+  top: 24%;
+  left: 20%;
+  font-size: 20px;
+}
+.fest-find {
+  background: #fff7dabb;
+  font-size: 24px;
+  left: 73%;
+}
+.clue1 {
+  left: 33%;
+  top: 60%;
+}
+.clue2 {
+  left: 54%;
+  top: 72%;
+}
+.festival {
+  width: min(780px, 96vw);
+  max-width: calc(100vw - var(--left, 8px) - var(--right, 8px));
+  max-height: var(--usable, 95dvh);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff4d9;
+  color: #54273c;
+  border: 4px solid #723049;
+  border-radius: 25px;
+  text-align: center;
+  font:
+    700 17px/1.25 "Baloo 2",
+    sans-serif;
+}
+.festival::backdrop {
+  background: #15213cb3;
+}
+.festival header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  color: #fff8da;
+  background: #18574f;
+}
+.festival h2 {
+  flex: 1;
+  font-size: clamp(19px, 4vw, 27px);
+  margin: 0;
+}
+.festival header button {
+  width: 44px;
+  font-size: 25px;
+  padding: 0;
+}
+.fest-body {
+  padding: 10px clamp(8px, 2vw, 22px) 16px;
+}
+.fest-body p {
+  margin: 5px auto 10px;
+  max-width: 52ch;
+}
+.fest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.fest-grid button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border-radius: 16px;
+  background: #fffbec;
+  padding: 6px;
+}
+.fest-grid img,
+.fest-talk img {
+  width: clamp(42px, 10vw, 78px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.fest-btn,
+.fest-talk button {
+  margin: 10px 3px 1px;
+}
+.fest-btn:not(:disabled),
+.fest-talk button:first-of-type {
+  background: #98284c;
+  color: white;
+  box-shadow: inset 0 -4px #671e3c;
+}
+.festival button:focus-visible {
+  outline: 3px solid #287bd6;
+  outline-offset: 1px;
+}
+.fest-pass {
+  text-align: left;
+  background: repeating-linear-gradient(#fff9eb 0 29px, #f6e7c7 29px 30px);
+  padding: 15px;
+  border: 2px dashed #c08c64;
+  border-radius: 16px;
+  margin: 5px;
+}
+.fest-seal {
+  float: right;
+  text-align: center;
+  transform: rotate(8deg);
+  border: 6px double;
+  border-radius: 50%;
+  width: 115px;
+  padding: 14px 3px;
+  color: #a6224d;
+}
+.fest-talk h3,
+.fest-pass h3 {
+  margin: 3px;
+}
+@media (max-width: 480px) {
+  .fest-grid button {
+    flex-direction: column;
+    text-align: center;
+    font-size: 16px;
+    gap: 1px;
+  }
+}
+@media (max-height: 480px) {
+  .fest-line {
+    font-size: 14px;
+  }
+  .fest-grid img {
+    width: 38px;
+  }
+  .fest-body {
+    padding: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fest-wave {
+    transform-origin: 4px 16px;
+    animation: wave 0.55s infinite alternate;
+  }
+  @keyframes wave {
+    to {
+      transform: rotate(-23deg);
+    }
+  }
+}

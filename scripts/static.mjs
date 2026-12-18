@@ -35,6 +35,10 @@ const escape = (text) =>
     .replaceAll("<", "&lt;")
     .replaceAll('"', "&quot;");
 const places = {
+  "/plaza": [
+    "Season’s Plaza",
+    "Discover festivals, make keepsakes and collect Explorer’s Passport stamps with Ave in Little World.",
+  ],
   "/": [
     "Adventure Square",
     "Explore Little World with Ave. Walk across the bridge, meet Taryn Allen’s characters, preview the books and play games in the arcade.",
@@ -96,7 +100,15 @@ for (const book of books)
   ];
 const paths = Object.keys(places);
 const url = (path) => publicUrl(path, origin);
-const fallbackLinks = ["/", "/lane", "/books", "/arcade", "/author", "/links"];
+const fallbackLinks = [
+  "/",
+  "/plaza",
+  "/lane",
+  "/books",
+  "/arcade",
+  "/author",
+  "/links",
+];
 const nav = (paths) =>
   '<nav style="display:flex;flex-wrap:wrap;justify-content:center;gap:1em;padding:1em;background:#fff8e5">' +
   paths
