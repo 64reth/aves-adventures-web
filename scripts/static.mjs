@@ -1,4 +1,5 @@
 // Generate discoverable HTML and a readable, script-free book catalogue.
+import { productionOrigin, publicUrl } from "../src/domain.js";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -22,9 +23,9 @@ for (const book of books) {
     throw new Error("Missing page text " + book.id);
 }
 await exportMedia();
-const site = new URL(
-  process.env.SITE_ORIGIN || "https://aves-adventures-web.pages.dev",
-);
+const site = new URL(process.env.SITE_ORIGIN || productionOrigin);
+if (process.env.CF_PAGES_BRANCH === "main" && site.origin !== productionOrigin)
+  throw Error("Production SITE_ORIGIN must match " + productionOrigin);
 if (site.protocol !== "https:" || site.href !== site.origin + "/")
   throw Error("SITE_ORIGIN must be a bare HTTPS origin");
 const origin = site.origin;
@@ -94,7 +95,7 @@ for (const book of books)
         " and find the book on Amazon UK.",
   ];
 const paths = Object.keys(places);
-const url = (path) => origin + path + (path === "/" ? "" : "/");
+const url = (path) => publicUrl(path, origin);
 const fallbackLinks = ["/", "/lane", "/books", "/arcade", "/author", "/links"];
 const nav = (paths) =>
   '<nav style="display:flex;flex-wrap:wrap;justify-content:center;gap:1em;padding:1em;background:#fff8e5">' +
@@ -129,6 +130,8 @@ try {
       '<meta property="og:image" content="' + image + '">',
       '<meta property="og:image:alt" content="' + alt + '">',
       '<meta property="og:type" content="' + (book ? "book" : "website") + '">',
+      '<meta name="twitter:title" content="' + title + '">',
+      '<meta name="twitter:description" content="' + description + '">',
       '<meta name="twitter:card" content="summary">',
       '<meta name="twitter:image" content="' + image + '">',
       '<meta name="twitter:image:alt" content="' + alt + '">',

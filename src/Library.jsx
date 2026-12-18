@@ -1,3 +1,4 @@
+import { publicUrl } from "./domain.js";
 import React, { useEffect, useRef, useState } from "react";
 import { books, author, featuredBook } from "./catalog.js";
 import "./Library.css";
@@ -238,6 +239,12 @@ function PostOffice({ go }) {
         </div>
       </div>
       <p>Amazon UK opens in a new tab.</p>
+      <details>
+        <summary>Share links</summary>
+        <p>Copy a link to share Little World or the selected book preview.</p>
+        <label>Little World <input readOnly value={publicUrl()} onFocus={e => e.target.select()} /></label>
+        <label>Postcard book <input readOnly value={publicUrl(books[stamp].path)} onFocus={e => e.target.select()} /></label>
+      </details>
     </>
   );
 }
