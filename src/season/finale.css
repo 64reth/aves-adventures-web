@@ -1,0 +1,141 @@
+.santa-clue {
+  display: inline-block;
+  vertical-align: middle;
+  width: 54px;
+  height: 44px;
+  background: url("/world/winter/clues.webp") 0 0/200% 200%;
+}
+.santa-clue.find-1 {
+  background-position: 100% 0;
+}
+.santa-clue.find-2 {
+  background-position: 0 100%;
+}
+.santa-clue.find-3 {
+  background-position: 100% 100%;
+  width: 32px;
+  height: 28px;
+}
+.santa-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fest-find:has(.santa-clue) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 2px;
+  filter: drop-shadow(0 0 4px #ffe8b2) drop-shadow(0 3px 2px #5c324a);
+}
+.fest-find .find-3 {
+  transform: rotate(50deg) translateY(9px);
+}
+.snow-secret,
+.solstice-square {
+  border-radius: 18px;
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+  background: #12214a url("/world/winter/aurora.webp") center / cover;
+  box-shadow: inset 0 0 0 2px #c2823b;
+}
+.snow-secret {
+  width: min(380px, 100%);
+  height: clamp(116px, 29dvh, 225px);
+}
+.santa-wave {
+  display: block;
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 92%;
+  aspect-ratio: 1;
+  background: url("/world/winter/santa.webp") 0 0 /300% 200%;
+  animation: solstice-wave 3s steps(1) infinite;
+  filter: drop-shadow(0 4px 2px #4e164677);
+}
+.solstice-square {
+  width: min(100%, 82dvh);
+  aspect-ratio: 520/350;
+}
+.solstice-square canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.solstice-tree {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 70%;
+  aspect-ratio: 391/406;
+  background: url("/world/winter/village.webp") 49.36% 0/320.72% 308.87%;
+  filter: brightness(0.68) saturate(0.67);
+  transition: filter 1s;
+}
+.shining .solstice-tree {
+  filter: brightness(1.14) drop-shadow(0 0 18px #ffd773);
+}
+.solstice-square .santa-wave {
+  left: 68%;
+  bottom: 23%;
+  height: 34%;
+}
+.solstice-square:after,
+.snow-secret:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/71px 53px,
+    radial-gradient(circle, #fffd 1px, transparent 2px) 0 0/89px 83px;
+  animation: solstice-snow 3s linear infinite;
+}
+@keyframes solstice-snow {
+  to {
+    background-position:
+      0 53px,
+      0 83px;
+  }
+}
+@keyframes solstice-wave {
+  20%,
+  66% {
+    background-position: 50% 0;
+  }
+  42% {
+    background-position: 100% 0;
+  }
+  84% {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-wave,
+  .solstice-square:after,
+  .snow-secret:after {
+    animation: none;
+  }
+  .solstice-tree {
+    transition: none;
+  }
+}
+
+/* The performers stand on a bank of snow above the frozen lake. */
+.solstice-square::before {
+  content: "";
+  position: absolute;
+  inset: 64% 0 0;
+  background:
+    radial-gradient(ellipse 29% 16% at 50% 23%, #50305884, transparent),
+    radial-gradient(ellipse 53% 38% at 50% 42%, #fff9e7, transparent),
+    linear-gradient(#e4f5ff, #f5ebff 49%, #a6c8ff);
+  border-radius: 55% 55% 0 0;
+  box-shadow: 0 -2px 6px #d5f8ff;
+}

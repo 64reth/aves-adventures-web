@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import "./winter.css";
+import { drawCast, loadCast } from "../cast";
+import "./finale.css";
 
 const beats = [
   [0, "Ave returns to the plaza…"],
@@ -12,7 +13,71 @@ const beats = [
   [14, "We did it together!"],
   [17, "Christmas Explorer stamp earned!"],
 ];
-export default function Finale({ complete }) {
+const group = [
+  ["ave", 256, 325],
+  ["adam", 52, 267],
+  ["lola", 105, 288],
+  ["zara", 422, 291],
+  ["bobby", 466, 266],
+  ["boba", 161, 315],
+  ["pancake", 372, 321],
+  ["taco", 310, 328],
+];
+
+function Gathering({ beat }) {
+  const canvas = useRef(null);
+  useEffect(() => {
+    const c = canvas.current.getContext("2d");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame,
+      cancelled = false;
+    loadCast(group.map(([id]) => id))
+      .catch(() => {
+        // Still play the gathering with any sheets that loaded successfully.
+      })
+      .then(() => {
+        const start = performance.now();
+        function render(now) {
+          if (cancelled) return;
+          const t = reduced.matches ? 0 : (now - start) / 1000;
+          c.clearRect(0, 0, 520, 350);
+          group.forEach(([id, x, y], i) => {
+            if (i && beat < 1) return;
+            const entry =
+              !reduced.matches && beat === (i ? 1 : 0)
+                ? Math.max(0, 1 - t / 1.7)
+                : 0;
+            const dance =
+              beat >= 6 && !reduced.matches
+                ? Math.max(0, Math.sin(t * 6 + i))
+                : 0;
+            drawCast(
+              c,
+              {
+                id,
+                x: x + entry * (i ? (x < 260 ? -220 : 220) : 0),
+                y: y + (i ? 0 : entry * 105) - dance * 11,
+                moving: entry > 0 || dance > 0,
+                phase: i / 4,
+                row: entry ? (i ? (x < 260 ? 2 : 1) : 3) : 0,
+                facing: x < 260 ? 1 : -1,
+              },
+              t,
+            );
+          });
+          if (!reduced.matches) frame = requestAnimationFrame(render);
+        }
+        render(start);
+      });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [beat]);
+  return <canvas width="520" height="350" ref={canvas} />;
+}
+
+export default function Finale({ complete, fx }) {
   const [beat, setBeat] = useState(0);
   const [run, replay] = useState(0);
   const done = useRef(complete);
@@ -26,88 +91,24 @@ export default function Finale({ complete }) {
     );
     return () => timers.forEach(clearTimeout);
   }, [run]);
+  useEffect(() => {
+    if (beat === 6 || beat === 8) fx?.("bell");
+  }, [beat, fx]);
   return (
-    <div className="winter-show">
+    <div className="solstice-show">
       <div
         key={run}
-        className={"winter-stage " + (beat >= 6 ? "lit" : "")}
+        className={"solstice-square" + (beat >= 6 ? " shining" : "")}
         aria-hidden
       >
-        <svg viewBox="0 0 320 200" width="100%" height="100%">
-          <rect x="151" y="125" width="18" height="35" fill="#894132" />
-          {[0, 1, 2].map((i) => (
-            <g
-              key={i}
-              transform={
-                "translate(160 " +
-                (77 - i * 27) +
-                ") scale(" +
-                (1 - i * 0.18) +
-                ")"
-              }
-            >
-              <path d="M0 0L-71 68H71Z" fill="#11483f" />
-              <path
-                d="M0 0L-71 62L-42 55L-26 62L0 54L25 62L42 55L71 62Z"
-                fill="#19826a"
-              />
-              <path d="M0 0L-34 30L-13 26L0 34L15 26L35 30Z" fill="#e1f8ff" />
-              {[-2, -1, 0, 1, 2].map((j) => (
-                <circle
-                  key={j}
-                  className="winter-light"
-                  cx={j * 20}
-                  cy={50 - j * j * 2}
-                  r="4.5"
-                  fill={j % 2 ? "#ff6077" : "#ffd869"}
-                />
-              ))}
-            </g>
-          ))}
-          <path
-            className="winter-light"
-            d="M160 4L165 15L178 15L168 24L171 36L160 29L149 36L152 24L142 15L155 15Z"
-            fill="#fff98e"
-          />
-          {beat >= 2 && (
-            <g transform="translate(201 108)">
-              <rect x="4" y="46" width="36" height="12" fill="#44273b" />
-              <rect y="25" width="44" height="26" rx="9" fill="#d23040" />
-              <rect y="40" width="44" height="6" fill="#44273b" />
-              <rect x="19" y="39" width="7" height="8" fill="#ffcd46" />
-              <circle cx="22" cy="18" r="19" fill="white" />
-              <rect x="7" y="8" width="30" height="15" rx="6" fill="#ffbc97" />
-              <path d="M2 8L14 -11H34L43 6L28 1V8Z" fill="#d23040" />
-              <path d="M1 8H38" stroke="white" strokeWidth="6" />
-              <circle cx="42" cy="6" r="5" fill="white" />
-              <path
-                d="M12 18q3-6 6 0 M25 18q3-6 6 0 M19 26q3 4 6 0"
-                fill="none"
-                stroke="#55273e"
-                strokeWidth="2"
-              />
-            </g>
-          )}
-        </svg>
-        <div className="winter-ave" />
-        {beat >= 1 &&
-          ["lola", "adam", "boba", "taco", "pancake", "zara", "bobby"].map(
-            (name, i) => (
-              <img
-                key={name}
-                src={"/world/" + name + "-close.webp"}
-                alt=""
-                style={{
-                  left: [1, 13, 25, 53, 65, 77, 88][i] + "%",
-                  animationDelay: i * 0.12 + "s",
-                }}
-              />
-            ),
-          )}
+        <div className="solstice-tree" />
+        {beat >= 2 && <span className="santa-wave" />}
+        <Gathering beat={beat} />
       </div>
       <p aria-live="polite">{beats[beat][1]}</p>
       {beat === 8 && (
         <button
+          className="fest-btn"
           onClick={() => {
             setBeat(0);
             replay((r) => r + 1);

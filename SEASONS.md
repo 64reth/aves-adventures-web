@@ -21,3 +21,20 @@ Run node --test src/season/calendar.test.js and npm run build. With npm run dev 
 localStorage key little-world.passport.v1 stores {version:1,events:{[id]:{done,stamp,step,tracking,gifts}}}. A completed activity stores true or a JSON souvenir under done[activityId]. Replays replace that souvenir and retain the stamp. The same annual edition keeps its memories. Use a new id to award separate annual stamps. Future schema changes should read and validate a previous version, write a new key and preserve the old copy. No identity or server sync. Storage failures leave in-memory play available. Sound and adventure preferences stay separate.
 
 Each hostname has its own save. For Christmas launch, encourage families to start on the official domain. Preview progress stays on preview. Before retiring a hostname with existing saves, implement the user-initiated export, validation and merge described in DOMAIN.md. Keep the source available until transfers have been verified.
+
+## Art packs
+
+The Christmas pack owns winterScene.js, the workshop sheets, the character and clue sheets, the score and the festival-specific styles. Put new pack media in its own public/world subdirectory and list every shipped image in scripts/runtime-files.txt. Never register a seasonal asset on an unrelated screen.
+
+Use theme.scene to supply a renderer with these members.
+
+| Member | Responsibility |
+| --- | --- |
+| load() | Decode and cache the artwork asynchronously. Avoid duplicate loads and keep retries bounded. |
+| ground(context, groundStyle) | Draw the district floor, reflected light, roads and static shadows into the shared canvas. It is painted once per scene change. |
+| scenery | Decorative props with world coordinates and depth anchors. Keep solids on the permanent station map and leave the walking route clear. |
+| draw(context, object, seconds, theme, ave) | Render a station or prop using the pack’s own art, light and animation. Use the object coordinates provided for each wrapped copy. |
+| outfit(context, x, y, row) | Optional costume layer over the approved walking sprite. |
+| weather(context, dx, dy, seconds) | Draw particles inside each visible copy. Zero time gives a still scene for reduced motion. |
+
+The default garden uses the permanent renderer when no scene is active. Packs may provide badge, emblem and giftArt visuals and style their own data-pack selectors. Preserve activity IDs, progress keys and entry routes between art revisions.

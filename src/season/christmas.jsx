@@ -1,5 +1,7 @@
+import "./finale.css";
+import "./christmas.css";
 import React, { lazy, useState } from "react";
-import { flakes, scarf } from "../plaza";
+import { winterScene } from "./winterScene";
 import { useWinterAudio } from "./audio";
 const Make = lazy(() => import("./Make"));
 const Snow = lazy(() => import("./Snow"));
@@ -12,7 +14,6 @@ const clues = [
     "A red coat brushed past my shelf. Look for a place where stories sit in rows.",
     "Storybook Shop",
     "A bell between two books",
-    "🔔",
   ],
   [
     "/lane",
@@ -20,7 +21,6 @@ const clues = [
     "I heard that bell jingling by a well. Cross the bridge towards the café.",
     "Village Lane",
     "A mitten beside the well",
-    "🧤",
   ],
   [
     "/plaza",
@@ -28,38 +28,24 @@ const clues = [
     "Those big snowy boots went towards the festival stage. Who’s hiding there?",
     "Season’s Plaza",
     "A pair of snowy boots",
-    "🥾",
   ],
 ];
-function Hunt({ record, update, complete, path, travel, close }) {
+function ClueArt({ index }) {
+  return <span aria-hidden="true" className={"santa-clue find-" + index} />;
+}
+function Hunt({ record, update, travel, close }) {
   const [hint, setHint] = useState(false);
   const n = record.step || 0;
   if (n === clues.length)
     return (
       <div className="fest-talk">
-        <svg
-          width="126"
-          height="114"
-          viewBox="0 0 24 22"
-          aria-label="Santa waving"
-          role="img"
-          shapeRendering="crispEdges"
-        >
-          <path
-            fill="#b52e43"
-            d="M4 20V15H7V5H9V3H12V1H19V3H21V7H18V5H16V15H20V20Z"
+        <div className="snow-secret">
+          <span
+            className="santa-wave"
+            role="img"
+            aria-label="Santa waving and laughing"
           />
-          <path
-            fill="white"
-            d="M5 6H18V9H5ZM18 6H22V10H18ZM6 11H17V16H15V18H13V19H10V18H8V16H6Z"
-          />
-          <path fill="#e6a373" d="M7 9H16V12H13V13H10V12H7Z" />
-          <path stroke="#45263c" d="M9 9V11M14 9V11M11 14H13" />
-          <g className="fest-wave">
-            <path fill="#26705a" d="M1 10H4V12H6V15H1Z" />
-            <path fill="white" d="M1 15H6V17H1Z" />
-          </g>
-        </svg>
+        </div>
         <h3>Santa</h3>
         <p>
           “You found me, Ave! I was learning the steps for our surprise dance.
@@ -78,7 +64,18 @@ function Hunt({ record, update, complete, path, travel, close }) {
         {name} · Clue {n + 1} of 3
       </h3>
       <p>“{line}”</p>
-      <p>Follow the footprints. Look for a hidden object.</p>
+      <div className="santa-track">
+        {clues.map((clue, i) =>
+          i < n ? (
+            <span key={i} aria-label={clue[4]} role="img">
+              <ClueArt index={i} />
+            </span>
+          ) : (
+            <ClueArt key={i} index={3} />
+          ),
+        )}
+      </div>
+      <p>Follow the snowy tracks. Can you spot what Santa left behind?</p>
       <button
         onClick={() => {
           update({ tracking: true });
@@ -105,7 +102,7 @@ function Hunt({ record, update, complete, path, travel, close }) {
   );
 }
 Hunt.handlesDialogue = true;
-function Trail({ record, path, open, update, complete }) {
+function Trail({ record, path, open, update, complete, fx }) {
   const clue = clues[record.step || 0];
   if (
     !record.tracking ||
@@ -116,7 +113,7 @@ function Trail({ record, path, open, update, complete }) {
   if (path !== clue[0])
     return (
       <button className="fest-trail" onClick={() => open("hunt")}>
-        👣 Clue
+        <ClueArt index={3} /> Clue
       </button>
     );
   return (
@@ -124,13 +121,15 @@ function Trail({ record, path, open, update, complete }) {
       aria-label={clue[4]}
       className={"fest-find clue" + (record.step || 0)}
       onClick={() => {
+        fx?.("bell");
         const step = (record.step || 0) + 1;
         update({ step, tracking: false });
         if (step === clues.length) complete("hunt");
         open("hunt");
       }}
     >
-      👣 {clue[5]}
+      <ClueArt index={3} />
+      <ClueArt index={record.step || 0} />
     </button>
   );
 }
@@ -149,7 +148,7 @@ export default {
   quest: "Getting Ready for Christmas",
   windows: [["12-01", "12-31"]],
   priority: 10,
-  theme: { ground: "#ceebf5", winter: true, weather: flakes, outfit: scarf },
+  theme: { scene: winterScene },
   stations: {
     centre: "tree",
     workshop: "toy",
@@ -165,7 +164,22 @@ export default {
   giftMessage: "Bobby tucked it away for your stocking!",
   giftActivity: "stocking",
   stamp: "Christmas Explorer",
-  emblem: "✶",
+  badge: <span className="winter-bell" aria-hidden="true" />,
+  emblem: <span className="winter-emblem" aria-hidden="true" />,
+  giftArt: (gift) => (
+    <span
+      className="winter-present"
+      aria-hidden="true"
+      style={{
+        backgroundPosition: {
+          Bell: "20% 40%",
+          "Candy cane": "0 40%",
+          Star: "0 20%",
+          Orange: "40% 40%",
+        }[gift],
+      }}
+    />
+  ),
   audio: useWinterAudio,
   Trail,
   Finale,

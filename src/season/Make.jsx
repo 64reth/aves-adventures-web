@@ -10,7 +10,7 @@ const paint = {
 };
 const designs = {
   toy: ["Teddy", "Train", "Robot"],
-  stocking: ["Stripes", "Dots", "Diamonds"],
+  stocking: ["Berry", "Holly", "Plum"],
 };
 const ornaments = [
   "Ruby",
@@ -24,63 +24,63 @@ const ornaments = [
 const sweets = ["Gumdrop", "Mint", "Icing", "Snow", "Cane", "Heart"];
 const layouts = {
   tree: [
-    [50, 11],
+    [50, 15],
     [39, 33],
     [61, 33],
     [29, 55],
     [50, 55],
     [71, 55],
-    [19, 77],
+    [23, 77],
     [40, 77],
     [61, 77],
-    [82, 77],
+    [77, 77],
   ],
   house: [
-    [29, 59],
-    [71, 59],
-    [30, 26],
-    [70, 26],
+    [34, 62],
+    [66, 62],
+    [31, 27],
+    [69, 27],
     [50, 75],
     [27, 66],
     [73, 66],
     [50, 39],
-    [20, 29],
-    [80, 29],
+    [29, 36],
+    [71, 36],
     [29, 87],
     [71, 87],
   ],
   stocking: [
-    [42, 30],
-    [63, 30],
-    [42, 52],
-    [63, 52],
-    [22, 74],
-    [43, 74],
+    [50, 35],
+    [64, 35],
+    [50, 55],
+    [64, 55],
+    [33, 77],
+    [48, 74],
     [64, 74],
   ],
   Teddy: [
     [50, 29],
     [50, 57],
-    [28, 56],
-    [72, 56],
-    [35, 80],
-    [65, 80],
+    [34, 56],
+    [66, 56],
+    [39, 73],
+    [61, 73],
   ],
   Robot: [
     [50, 29],
     [50, 57],
-    [25, 56],
-    [75, 56],
-    [36, 80],
-    [64, 80],
+    [32, 56],
+    [68, 56],
+    [39, 73],
+    [61, 73],
   ],
   Train: [
-    [30, 44],
+    [30, 49],
     [63, 57],
-    [79, 33],
-    [23, 75],
-    [49, 75],
-    [75, 75],
+    [74, 41],
+    [25, 72],
+    [49, 72],
+    [73, 72],
   ],
 };
 const names = {
@@ -103,231 +103,120 @@ const names = {
   ],
   toy: ["Head", "Body", "Left arm", "Right arm", "Left foot", "Right foot"],
 };
-function Bow({ fill = "#ff5372" }) {
+const atlas = "/world/winter/crafts.webp";
+const icons = {
+  Star: 6,
+  Ruby: 7,
+  Blue: 8,
+  Lights: 9,
+  Ribbon: 10,
+  Tinsel: 11,
+  Cane: 12,
+  "Candy cane": 12,
+  Bell: 13,
+  Orange: 14,
+  Gumdrop: 15,
+  Mint: 16,
+  Icing: 17,
+  Snow: 18,
+  Heart: 19,
+  Bow: 35,
+};
+const hues = { Cherry: 0, Ocean: 208, Honey: 30, Pine: 125, Grape: 284 };
+function Sprite({ tile, x = 0, y = 0, w, h = w, half, tint, flip }) {
+  const left = (tile % 6) * 160 + (half === "right" ? 80 : 0);
+  const top = Math.floor(tile / 6) * 160;
   return (
-    <path fill={fill} d="M-21 -13L0 -4L21 -13V12L0 4L-21 12Z M-4 -5H4V5H-4Z" />
+    <g
+      transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}
+      style={{ filter: tint ? "hue-rotate(" + hues[tint] + "deg)" : undefined }}
+    >
+      <svg
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        viewBox={`${left} ${top} ${half ? 80 : 160} 160`}
+        preserveAspectRatio="none"
+        overflow="hidden"
+      >
+        <image width="960" height="960" href={atlas} />
+      </svg>
+    </g>
   );
 }
-function Candy({ name, colour }) {
-  const n = name.toLowerCase();
-  if (n === "orange")
-    return (
-      <>
-        <circle r="16" fill="#ff9a24" />
-        <path fill="#45c47a" d="M0 -14Q-3 -27 15 -22Q13 -13 0 -14" />
-        <circle cx="-6" cy="-5" r="4" fill="#ffe8a6" stroke="none" />
-      </>
-    );
-  if (n === "star")
-    return (
-      <path
-        fill="#ffd849"
-        d="M0 -22L7 -8L22 -6L11 5L14 20L0 12L-14 20L-11 5L-22 -6L-7 -8Z"
-      />
-    );
-  if (n === "bow" || n === "ribbon") return <Bow fill={colour} />;
-  if (n === "tinsel" || n === "lights")
-    return (
-      <>
-        <path
-          d="M-26 -9Q0 18 26 -9"
-          fill="none"
-          stroke={n === "lights" ? "#483251" : "#ffc449"}
-          strokeWidth="6"
-        />
-        {[-20, -10, 0, 10, 20].map((x, i) => (
-          <circle
-            key={x}
-            cx={x}
-            cy={5 - (x * x) / 45}
-            r="4"
-            fill={["#ff7893", "#fcf487", "#68faff"][i % 3]}
-          />
-        ))}
-      </>
-    );
-  if (/cane|stick/.test(n))
-    return (
-      <g transform="rotate(24)">
-        {["white", "#dd3347"].map((s, i) => (
-          <path
-            key={s}
-            d="M-10 -7A10 10 0 1 1 10 -7V18"
-            stroke={s}
-            strokeWidth="9"
-            strokeDasharray={i ? "5 6" : undefined}
-            fill="none"
-          />
-        ))}
-      </g>
-    );
-  if (/bell/.test(n))
-    return (
-      <>
-        <circle r="6" cy="12" fill="orange" />
-        <path
-          fill="#ffc537"
-          d="M-18 10L-13 3Q-14 -17 0 -17Q14 -17 13 3L18 10Z"
-        />
-      </>
-    );
-  if (n === "heart")
-    return (
-      <path
-        fill="#ff5482"
-        d="M0 17Q-30 -3 -14 -14Q-7 -18 0 -10Q7 -18 14 -14Q30 -3 0 17Z"
-      />
-    );
-  if (n === "icing" || n === "snow")
-    return (
-      <path
-        d={
-          n === "snow"
-            ? "M0 -18V18M-16 -9L16 9M-16 9L16 -9"
-            : "M-24 -5Q-12 15 0 -5Q12 15 24 -5"
-        }
-        fill="none"
-        stroke="white"
-        strokeWidth="6"
-      />
-    );
-  if (/gift|parcel|present/.test(n))
-    return (
-      <>
-        <rect x="-15" y="-10" width="30" height="26" fill="#ff6383" />
-        <path stroke="#ffe88b" strokeWidth="7" d="M0 -11V16M-15 -5H15" />
-      </>
-    );
-  return (
-    <>
-      <circle
-        r="16"
-        fill={
-          {
-            Ruby: "#ff4560",
-            Blue: "#53bbff",
-            Mint: "#51e5be",
-            Gumdrop: "#e363cc",
-          }[name] || colour
-        }
-      />
-      {ornaments.includes(name) || sweets.includes(name) ? (
-        <circle r="5" cx="-5" cy="-6" fill="white" />
-      ) : (
-        <text
-          textAnchor="middle"
-          y="6"
-          fill="white"
-          stroke="none"
-          fontSize="18"
-        >
-          {name[0]}
-        </text>
-      )}
-    </>
-  );
-}
-function Part({ design, i, colour }) {
-  const box = (x, y, w, h, fill = colour, r = 5) => (
-    <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} />
-  );
+function Piece({ design, i, name, colour }) {
   if (design === "house") {
-    if (i < 2)
-      return (
-        <g transform={i ? "scale(-1 1)" : undefined}>
-          <path fill="#d17b39" d="M-38 68V-44L68 -106V68Z" />
-          <path
-            stroke="#ffe0a9"
-            strokeDasharray="3 11"
-            d="M-30 54V-34L57 -85"
-            fill="none"
-          />
-        </g>
-      );
+    if (i < 2) return <Sprite tile={4} w={128} h={152} y={-4} tint={name} />;
     if (i < 4)
       return (
-        <g transform={i === 3 ? "scale(-1 1)" : undefined}>
-          <path fill="#90422f" d="M-66 21L64 -52V-15L-57 54Z" />
-          <path
-            fill="#fffbea"
-            d="M-70 19L64 -58V-35L40 -22Q30 4 19 -10L-3 3Q-16 27 -26 16L-50 30Q-71 53 -70 19Z"
-          />
-        </g>
+        <Sprite
+          tile={5}
+          w={122}
+          h={144}
+          y={12}
+          half={i === 2 ? "left" : "right"}
+          tint={name}
+        />
       );
-    if (i === 4)
+    if (i < 7)
       return (
-        <>
-          {box(-24, -31, 48, 60, colour, 12)}
-          <circle cx="12" r="4" fill="#ffe170" />
-        </>
+        <Sprite
+          tile={i === 4 ? 20 : 21}
+          w={49}
+          h={i === 4 ? 70 : 49}
+          tint={name}
+        />
       );
+  }
+  const model = {
+    Teddy: [
+      [23, 119, 105],
+      [24, 98, 96],
+      [25, 52, 75],
+      [25, 52, 75],
+      [26, 61, 60],
+      [26, 61, 60],
+    ],
+    Robot: [
+      [27, 110, 107],
+      [28, 98, 88],
+      [29, 52, 80],
+      [29, 52, 80],
+      [30, 64, 60],
+      [30, 64, 60],
+    ],
+    Train: [
+      [31, 112, 114],
+      [32, 144, 69],
+      [33, 54, 69],
+      [34, 62, 62],
+      [34, 62, 62],
+      [34, 62, 62],
+    ],
+  }[design];
+  if (model) {
+    const [tile, w, h] = model[i];
     return (
-      <>
-        {box(-19, -18, 38, 36, "#ffdd76")}
-        <path d="M0 -18V18M-19 0H19" strokeWidth="5" />
-      </>
+      <Sprite
+        tile={tile}
+        w={w}
+        h={h}
+        flip={design !== "Train" && (i === 3 || i === 5)}
+        tint={name}
+      />
     );
   }
-  if (design === "Train") {
-    if (!i)
-      return (
-        <>
-          {box(-40, -39, 80, 97)}
-          {box(-49, -49, 98, 15, "#cc4152")}
-          {box(-23, -24, 46, 42, "#faf6d9")}
-        </>
-      );
-    if (i === 1)
-      return (
-        <>
-          {box(-66, -26, 139, 55)}
-          {box(-150, 23, 235, 14, "#f1ac39")}
-        </>
-      );
-    if (i === 2)
-      return (
-        <>
-          {box(-13, -18, 26, 51)}
-          {box(-22, -26, 44, 15, "#e43953")}
-        </>
-      );
-    return (
-      <>
-        <circle r="28" fill={colour} />
-        <circle r="13" fill="#ffe390" />
-        <circle r="5" fill="#714550" />
-      </>
-    );
-  }
-  const bear = design === "Teddy";
-  if (!i)
-    return (
-      <>
-        {bear ? (
-          [-36, 36].map((x) => (
-            <circle key={x} cx={x} cy="-28" r="20" fill={colour} />
-          ))
-        ) : (
-          <path strokeWidth="8" d="M0 -29V-49" />
-        )}
-        {box(-49, -39, 98, 78, colour, bear ? 37 : 11)}
-        {box(-31, -17, 62, 41, "#ffeacf", 18)}
-        {[-15, 15].map((x) => (
-          <circle key={x} cx={x} cy="-4" r="4" fill="#472236" />
-        ))}
-        <path d="M-9 8Q0 19 9 8" fill="none" />
-      </>
-    );
-  if (i === 1)
-    return (
-      <>
-        {box(-44, -36, 88, 76, colour, bear ? 34 : 9)}
-        {box(-25, -19, 50, 49, "#ffebc4", 16)}
-      </>
-    );
-  return box(-23, -24, 46, 51, colour, bear ? 22 : 6);
+  const garland = ["Icing", "Lights", "Tinsel"].includes(name);
+  return (
+    <Sprite
+      tile={icons[name]}
+      w={garland ? 82 : 39}
+      h={garland ? 46 : 39}
+      tint={name === "Ribbon" ? colour : undefined}
+    />
+  );
 }
-
 export default function Make(props) {
   return <Bench key={props.id} {...props} />;
 }
@@ -354,7 +243,7 @@ function Bench({ id, complete, fx, gifts = [] }) {
         ? sweets
         : ["Orange", ...gifts.filter((g) => g !== "Orange")];
   const active = tray.includes(chosen) ? chosen : tray[0];
-  const ink = paint[colour];
+
   const count = Object.keys(pieces).length;
   const ready =
     !assembly &&
@@ -373,7 +262,7 @@ function Bench({ id, complete, fx, gifts = [] }) {
         ? "Light the windows"
         : "Hang it up";
   const hint = assembly
-    ? "Tap a + to fit a piece. Pick a colour before each step."
+    ? "Choose a tint and tap + to fit a piece."
     : toy
       ? "Choose a badge, then tap + to pin it on."
       : tree
@@ -382,7 +271,7 @@ function Bench({ id, complete, fx, gifts = [] }) {
           ? "Add two treats or icing to the roof or garden."
           : "Pick a gift, then tap two spots. Explore outside for more gifts!";
   function place(i) {
-    fx();
+    fx(id);
     put({
       ...pieces,
       [i]:
@@ -409,142 +298,78 @@ function Bench({ id, complete, fx, gifts = [] }) {
     <div className="winter-make">
       <div className="wm-scene">
         <svg viewBox="0 0 320 240" aria-hidden="true">
-          <rect width="320" height="240" fill="#324471" />
-          {Array.from({ length: 42 }, (_, i) => (
-            <circle
-              key={i}
-              cx={(i * 79) % 320}
-              cy={(i * i * 13) % 230}
-              r={1 + (i % 3)}
-              fill="#fffaee"
+          {tree && <Sprite tile={0} x={160} y={126} w={255} h={217} />}
+          {sock && (
+            <Sprite
+              tile={1 + designs.stocking.indexOf(design)}
+              x={160}
+              y={121}
+              w={217}
+              h={227}
+              tint={colour}
             />
-          ))}
-          <path
-            d="M0 205Q100 183 200 206Q250 221 320 184V240H0"
-            fill="#fff7df"
-          />
-          <g stroke="#532538" strokeWidth="3" strokeLinejoin="round">
-            {tree && (
-              <>
-                <path fill="#a65c36" d="M143 177H177V226H143Z" />
-                {[0, 1, 2].map((i) => (
+          )}
+          {assembly &&
+            points.map(
+              ([x, y], i) =>
+                !pieces[i] && (
                   <g
                     key={i}
-                    transform={
-                      "translate(160 " +
-                      (27 + i * 40) +
-                      ") scale(" +
-                      (0.67 + i * 0.24) +
-                      " 1)"
-                    }
+                    opacity=".28"
+                    transform={`translate(${x * 3.2} ${y * 2.4})`}
                   >
-                    <path
-                      fill={done ? "#159571" : "#146457"}
-                      d="M0 0L112 101Q55 116 0 99Q-55 116 -112 101Z"
-                    />
-                    <path
-                      fill="none"
-                      stroke={done ? "#fff099" : "#ffb451"}
-                      strokeWidth="5"
-                      d="M-76 71Q0 100 76 71"
-                    />
-                  </g>
-                ))}
-              </>
-            )}
-            {sock && (
-              <>
-                <path
-                  fill={ink}
-                  d="M104 53H238V174Q238 218 201 218H62Q14 218 14 181Q14 144 62 144H104Z"
-                />
-                {design === "Diamonds"
-                  ? Array.from({ length: 15 }, (_, i) => (
-                      <path
-                        key={i}
-                        transform={
-                          "translate(" +
-                          (128 + 42 * (i % 3)) +
-                          " " +
-                          (72 + 29 * Math.floor(i / 3)) +
-                          ")"
-                        }
-                        d="M0 -13L16 0L0 13L-16 0Z"
-                        fill="#fff5cf"
-                        opacity=".55"
-                        stroke="none"
-                      />
-                    ))
-                  : Array.from({ length: 5 }, (_, i) => (
-                      <path
-                        key={i}
-                        d={"M110 " + (70 + 29 * i) + "h120"}
-                        stroke="#fff5cf"
-                        strokeWidth={design === "Dots" ? 9 : 5}
-                        strokeDasharray={design === "Dots" ? "9 16" : "none"}
-                        opacity=".6"
-                      />
-                    ))}
-                <rect
-                  x="90"
-                  y="18"
-                  rx="14"
-                  width="161"
-                  height="41"
-                  fill="#fff4ca"
-                />
-                <g transform="translate(168 38)">
-                  <Bow fill={ink} />
-                </g>
-              </>
-            )}
-            {points.map(
-              ([x, y], i) =>
-                pieces[i] && (
-                  <g
-                    key={i + pieces[i]}
-                    transform={"translate(" + x * 3.2 + " " + y * 2.4 + ")"}
-                  >
-                    <g className={done ? "wm-glow" : "wm-drop"}>
-                      {labels[i] ? (
-                        <Part design={design} i={i} colour={paint[pieces[i]]} />
-                      ) : (
-                        <Candy name={pieces[i]} colour={ink} />
-                      )}
-                    </g>
+                    <Piece design={design} i={i} name={colour} />
                   </g>
                 ),
             )}
-            {pieces.trim && (
-              <g
-                transform={
-                  design === "Train"
-                    ? "translate(195 134)"
-                    : "translate(160 132)"
-                }
-              >
-                <Candy name={pieces.trim} colour={ink} />
-              </g>
-            )}
-            {toy && done && (
-              <g className="wm-drop">
-                {/* translucent wrapping */}
-                <rect
-                  x="20"
-                  y="10"
-                  width="280"
-                  height="218"
-                  fill="#ffffff39"
-                  rx="14"
-                  stroke="#fff"
-                />
-                <path d="M20 197H300" stroke="#ce2449" strokeWidth="20" />
-                <g transform="translate(160 197) scale(1.5)">
-                  <Bow fill="#ffdc56" />
+          {(toy && design !== "Train"
+            ? [2, 3, 1, 4, 5, 0]
+            : points.map((_, i) => i)
+          ).map((i) => {
+            const [x, y] = points[i];
+            return (
+              pieces[i] && (
+                <g
+                  key={i + pieces[i]}
+                  transform={`translate(${x * 3.2} ${y * 2.4})`}
+                >
+                  <g className={done ? "wm-glow" : "wm-drop"}>
+                    <Piece
+                      design={design}
+                      i={i}
+                      name={pieces[i]}
+                      colour={colour}
+                    />
+                  </g>
                 </g>
-              </g>
-            )}
-          </g>
+              )
+            );
+          })}
+          {pieces.trim && (
+            <Sprite
+              tile={icons[pieces.trim]}
+              x={design === "Train" ? 195 : 160}
+              y={134}
+              w={39}
+              tint={colour}
+            />
+          )}
+          {toy && done && (
+            <g className="wm-drop">
+              <Sprite
+                tile={22}
+                x={design === "Train" ? 163 : 250}
+                y={design === "Train" ? 87 : 179}
+                w={design === "Train" ? 62 : 82}
+              />
+            </g>
+          )}
+          {tree && done && (
+            <g className="wm-glow">
+              <Sprite tile={9} x={160} y={104} w={125} h={74} />
+              <Sprite tile={9} x={160} y={156} w={190} h={94} />
+            </g>
+          )}
         </svg>
         {!done &&
           spots.map(([x, y], i) => {
@@ -595,17 +420,18 @@ function Bench({ id, complete, fx, gifts = [] }) {
               </div>
             )}
             <div>
-              {Object.entries(paint).map(([c, v]) => (
-                <button
-                  key={c}
-                  aria-label={c}
-                  title={c}
-                  aria-pressed={c === colour}
-                  onClick={() => tint(c)}
-                >
-                  <span style={{ background: v }} />
-                </button>
-              ))}
+              {(!tree || active === "Ribbon") &&
+                Object.entries(paint).map(([c, v]) => (
+                  <button
+                    key={c}
+                    aria-label={c}
+                    title={c}
+                    aria-pressed={c === colour}
+                    onClick={() => tint(c)}
+                  >
+                    <span style={{ background: v }} />
+                  </button>
+                ))}
             </div>
             {assembly ? (
               <b>{missing.map((i) => labels[i]).join(" · ")}</b>
@@ -617,6 +443,14 @@ function Bench({ id, complete, fx, gifts = [] }) {
                     aria-pressed={active === t}
                     onClick={() => choose(t)}
                   >
+                    <svg
+                      width="21"
+                      height="21"
+                      viewBox="-20 -20 40 40"
+                      aria-hidden="true"
+                    >
+                      <Sprite tile={icons[t]} w={40} />
+                    </svg>{" "}
                     {t}
                   </button>
                 ))}
@@ -631,7 +465,7 @@ function Bench({ id, complete, fx, gifts = [] }) {
               className="wm-finish"
               onClick={() => {
                 finish(true);
-                fx();
+                fx("bell");
                 complete({ design, pieces, colour });
               }}
             >

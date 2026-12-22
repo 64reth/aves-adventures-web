@@ -92,9 +92,14 @@ export default function World({
     const { items, bg } = shop
       ? { items: scenery(true, false), bg: ground(true, false) }
       : streets();
+    let scene = season?.scene;
     let groundStyle = season?.ground;
+    function paintDistrict() {
+      scene?.load?.();
+      (scene?.ground || plazaGround)(bg.getContext("2d"), groundStyle);
+    }
     if (!shop) {
-      plazaGround(bg.getContext("2d"), groundStyle);
+      paintDistrict();
       items.push(...plazaItems.map((item) => ({ ...item })));
     }
     const ave = shop
@@ -383,9 +388,14 @@ export default function World({
       elapsed += dt;
       const t = reduced ? 0 : elapsed * 0.001;
       people.tick(dt, outside ? nearPoint(ave, { x: 400, y: 335 }) : ave);
-      if (outside && groundStyle !== live.current.season?.ground) {
+      if (
+        outside &&
+        (groundStyle !== live.current.season?.ground ||
+          scene !== live.current.season?.scene)
+      ) {
+        scene = live.current.season?.scene;
         groundStyle = live.current.season?.ground;
-        plazaGround(bg.getContext("2d"), groundStyle);
+        paintDistrict();
       }
       const start = { ...ave };
       const speed = dt * 0.138;
@@ -534,6 +544,7 @@ export default function World({
         const pos = shop
           ? spots[i]
           : nearPoint(spots[i], { x: cameraX, y: cameraY });
+        if (spots[i].station?.startsWith("gift-")) pos.y += 23;
         const px = ((pos.x - ox) * el.clientWidth) / w;
         const limit = sizes[i][0] / 2 + 7;
         const edge =
@@ -589,7 +600,8 @@ export default function World({
           60,
           70,
         );
-        if (district === "/plaza") live.current.season?.outfit?.(c, x, y - 25);
+        if (district === "/plaza")
+          (scene?.outfit || live.current.season?.outfit)?.(c, x, y - 35, row);
       }
       const drawList = [{ y: ave.y, draw: player }];
       if (shop) drawList.push(...items, ...people.actors);
@@ -647,6 +659,18 @@ export default function World({
         c.restore();
         // A single ordered list keeps Ave, the rail and neighbours in depth
         // order even when a canopy and its trunk lie on opposite map edges.
+        for (const o of scene?.scenery || []) {
+          const x = o.x + dx,
+            y = o.y + dy;
+          if (
+            x + o.size < ox ||
+            x - o.size > ox + w ||
+            y < oy - 10 ||
+            y > oy + h + o.size * 1.3
+          )
+            continue;
+          drawList.push({ ...o, x, y });
+        }
         for (const o of items) {
           const x = o.x + dx,
             y = o.y + dy;
@@ -691,8 +715,8 @@ export default function World({
         ellipse(c, x, y - height(x, y), 5, 3, "#ffe8b5");
       }
       for (const o of drawList.sort((a, b) => a.y - b.y)) {
-        if (o.station) {
-          (live.current.season?.renderStation || drawPlaza)(
+        if (o.station || o.prop) {
+          (scene?.draw || live.current.season?.renderStation || drawPlaza)(
             c,
             o,
             t,
@@ -778,7 +802,8 @@ export default function World({
             "#fff0acbb",
           );
         }
-      if (live.current.season?.weather)
+      const weather = scene?.weather || live.current.season?.weather;
+      if (weather)
         for (const { dx, dy } of copies) {
           if (
             dx + plazaOrigin < ox + w &&
@@ -786,7 +811,7 @@ export default function World({
             dy + worldHeight > oy &&
             dy < oy + h
           )
-            live.current.season.weather(c, dx, dy, t);
+            weather(c, dx, dy, t);
         }
       for (const { dx, dy } of copies)
         for (let i = 0; i < 68; i++) {

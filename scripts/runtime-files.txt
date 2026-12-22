@@ -149,3 +149,10 @@ manifest.webmanifest
 world/home-180.png
 world/home-192.png
 world/home-512.png
+world/winter/aurora.webp
+world/winter/clues.webp
+world/winter/crafts.webp
+world/winter/crystals.webp
+world/winter/santa.webp
+world/winter/village.webp
+world/winter/workbench.webp

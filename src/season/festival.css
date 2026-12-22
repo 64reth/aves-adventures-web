@@ -171,14 +171,3 @@
     padding: 5px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .fest-wave {
-    transform-origin: 4px 16px;
-    animation: wave 0.55s infinite alternate;
-  }
-  @keyframes wave {
-    to {
-      transform: rotate(-23deg);
-    }
-  }
-}

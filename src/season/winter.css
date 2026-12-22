@@ -4,15 +4,17 @@
   overflow: hidden;
   border-radius: 16px;
   touch-action: none;
-  height: clamp(140px, 41dvh, 360px);
-  margin: 6px auto;
+  width: min(100%, 85dvh);
+  height: clamp(175px, 47dvh, 390px);
+  margin: 6px auto 10px;
   user-select: none;
-  background:
-    url("/world/pine.png") left bottom / 24% auto no-repeat,
-    url("/world/pine.png") right bottom / 28% auto no-repeat,
-    linear-gradient(#191f50, #495fa2 48%, #97dee6 81%, #e6fcff 82%, #c5e4ff);
+  background: #142d64 url("/world/winter/aurora.webp") center bottom / cover
+    no-repeat;
+  box-shadow:
+    inset 0 0 0 3px #edc880,
+    0 2px #71384a;
 }
-.winter-stage:before {
+.winter-stage::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -20,107 +22,121 @@
   background:
     radial-gradient(circle, #fffe 1px, transparent 2px) 0 0/37px 43px,
     radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/59px 61px;
-  animation: winter-fall 5s linear infinite;
 }
 .winter-stage strong {
   position: absolute;
-  top: 3%;
+  top: 4%;
   left: 4%;
-  background: #28183dca;
+  background: #16193ddd;
   color: white;
+  border: 1px solid #fce1a4;
   border-radius: 16px;
-  padding: 2px 10px;
+  padding: 3px 12px;
   pointer-events: none;
 }
-.winter-flake {
+.winter-game button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid #58223a;
+  border-radius: 20px;
+  color: white;
+  background: #9d254e;
+  font: inherit;
+  box-shadow: inset 0 -4px #70233d;
+}
+.winter-game button + button {
+  background: #18574f;
+  box-shadow: inset 0 -4px #123f40;
+}
+.winter-basket,
+.winter-flake,
+.ice-load i,
+.ice-preview i {
+  background: url("/world/winter/crystals.webp") 0 0 / 200% 200% no-repeat;
+  pointer-events: none;
+  aspect-ratio: 1;
+}
+.ice-0 {
+  background-position: 100% 0 !important;
+}
+.ice-1 {
+  background-position: 0 100% !important;
+}
+.ice-2 {
+  background-position: 100% 100% !important;
+}
+.winter-flake,
+.ice-preview i {
+  width: clamp(38px, 7dvh, 54px);
   position: absolute;
   transform: translate(-50%, -50%);
-  font: 30px/1 sans-serif;
-  color: white;
-  text-shadow: 0 2px 4px #0d1752;
+  filter: drop-shadow(0 0 4px #fff7d677);
+}
+.ice-preview i {
+  left: 50%;
+  top: 28%;
+}
+.ice-preview i:first-child {
+  left: 25%;
+  top: 46%;
+}
+.ice-preview i:last-child {
+  left: 74%;
+  top: 40%;
 }
 .winter-basket {
   position: absolute;
-  transform: translateX(-50%);
-  bottom: 3%;
-  width: 21%;
-  height: 12%;
-  border-radius: 5px 5px 18px 18px;
-  background: repeating-linear-gradient(45deg, #a44b24 0 6px, #d37639 6px 11px);
-  border-top: 6px solid #ffd87c;
-  box-shadow: 0 3px #65332c;
-}
-.winter-basket span {
-  position: absolute;
-  bottom: 65%;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #fffbd8;
-  font-size: 24px;
-  text-shadow: 0 0 5px #de6523;
-  animation: winter-pop 0.4s;
-}
-.winter-show .winter-stage {
+  width: clamp(75px, 22%, 132px);
   height: auto;
-  width: min(100%, 70dvh);
-  aspect-ratio: 1.6;
+  top: 84%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 2px #12203d88);
 }
-.winter-stage svg {
-  display: block;
-}
-.winter-stage img,
-.winter-ave {
+.ice-load {
   position: absolute;
-  bottom: 2%;
-  width: 11%;
-  height: 31%;
-  object-fit: contain;
-  object-position: center bottom;
-  image-rendering: pixelated;
-  animation: winter-arrive 1.4s backwards;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  top: 10%;
 }
-.winter-ave {
-  left: 39%;
-  width: 17%;
-  height: auto;
-  aspect-ratio: 48/56;
-  background: url("/world/ave-idle.png") 0 0/400% 400%;
-  animation-duration: 2.8s;
+.ice-load i {
+  width: 31%;
+  margin: 0 -4%;
 }
-.winter-light {
-  opacity: 0.46;
+.ice-load i:nth-child(2) {
+  transform: translateY(-26%);
 }
-.lit .winter-light {
-  opacity: 1;
-  filter: drop-shadow(0 0 5px gold);
-  animation: winter-glow 0.7s alternate infinite;
+.ice-glint {
+  position: absolute;
+  width: 55%;
+  aspect-ratio: 1;
+  left: 23%;
+  top: -6%;
+  background: url("/world/arcade/sparkles.png") center / contain no-repeat;
 }
-.lit .winter-light:nth-child(odd) {
-  animation-delay: 0.5s;
-}
-.lit img,
-.lit .winter-ave {
-  animation: winter-hop 0.55s ease-out infinite alternate;
-}
-@keyframes winter-hop {
-  to {
-    transform: translateY(-12%);
+@media (prefers-reduced-motion: no-preference) {
+  .winter-stage::before {
+    animation: winter-fall 6s linear infinite;
   }
-}
-@keyframes winter-glow {
-  to {
-    filter: drop-shadow(0 0 7px gold) brightness(1.6);
+  .ice-glint {
+    animation: winter-pop 0.55s ease-out both;
   }
-}
-@keyframes winter-arrive {
-  from {
-    transform: translateY(110%);
+  .ice-preview i {
+    animation: ice-float 2s ease-in-out infinite alternate;
+  }
+  .ice-preview i + i {
+    animation-delay: -1.25s;
   }
 }
 @keyframes winter-pop {
-  from {
-    bottom: 130%;
-    opacity: 0.2;
+  to {
+    opacity: 0;
+    transform: translateY(-90%) scale(1.45);
+  }
+}
+@keyframes ice-float {
+  to {
+    transform: translate(-50%, -65%);
   }
 }
 @keyframes winter-fall {
@@ -130,9 +146,26 @@
       0 61px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .winter-stage *,
-  .winter-stage:before {
-    animation: none !important;
+@media (max-height: 480px) and (min-width: 510px) {
+  .winter-game {
+    display: grid;
+    grid-template-columns: 1fr minmax(140px, 32%);
+    gap: 5px;
+    align-items: center;
+  }
+  .winter-game .winter-stage {
+    width: 100%;
+    grid-area: 1/1/5/2;
+    height: clamp(165px, 56dvh, 250px);
+    margin: 0;
+  }
+  .winter-game .winter-basket {
+    width: min(20%, 24dvh);
+  }
+  .winter-game p {
+    font-size: 15px;
+  }
+  .winter-game button {
+    grid-column: 2;
   }
 }

@@ -135,11 +135,15 @@ export function Festival(props) {
       {(fx) => (
         <>
           {path === "/plaza" && (
-            <button className="fest-launch" onClick={() => open("board")}>
-              ✦ {pack?.title || "Season’s Plaza"}
+            <button
+              className="fest-launch"
+              data-pack={pack?.id}
+              onClick={() => open("board")}
+            >
+              {pack?.badge} {pack?.title || "Season’s Plaza"}
             </button>
           )}
-          {Trail && !page && <Trail {...props} />}
+          {Trail && !page && <Trail {...props} fx={fx} />}
           {page && <Panel key={page} {...props} fx={fx} />}
         </>
       )}
@@ -183,6 +187,7 @@ function Panel(props) {
       : activity?.[1] || (Game ? pack.title : pack?.quest || "Season’s Plaza");
   return (
     <dialog
+      data-pack={pack?.id}
       className="festival"
       ref={ref}
       aria-label={title}
@@ -232,7 +237,7 @@ function Panel(props) {
             {packs.map((p) => (
               <article className="fest-pass" key={p.id}>
                 {events[p.id]?.stamp && (
-                  <div className="fest-seal">
+                  <div className="fest-seal" data-pack={p.id}>
                     {p.emblem}
                     <br />
                     {p.stamp}
@@ -269,6 +274,7 @@ function Panel(props) {
           </div>
         ) : gift ? (
           <>
+            {pack?.giftArt?.(gift)}
             <h3>{gift}</h3>
             <p>{pack.giftMessage}</p>
             <button

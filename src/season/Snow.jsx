@@ -3,7 +3,8 @@ import "./winter.css";
 
 export default function Snow({ complete, fx }) {
   const [mode, setMode] = useState("ready");
-  const [score, setScore] = useState(0);
+  const [caught, collect] = useState([]);
+  const score = caught.length;
   const [x, move] = useState(50);
   const [flakes, draw] = useState([]);
   const player = useRef(50),
@@ -44,8 +45,9 @@ export default function Snow({ complete, fx }) {
         if (mode === "float") f.y = Math.min(f.y, 82);
         if (f.y >= 78 && f.y <= 94 && Math.abs(player.current - f.x) < 13) {
           if (points < 9) {
-            actions.current.fx();
-            setScore(++points);
+            actions.current.fx(points === 8 ? "bell" : "crystal");
+            points++;
+            collect((previous) => [...previous, f.id % 3]);
           }
           return false;
         }
@@ -62,7 +64,7 @@ export default function Snow({ complete, fx }) {
     return () => cancelAnimationFrame(frame);
   }, [mode, playing]);
   function start(e, type) {
-    setScore(0);
+    collect([]);
     slide(50);
     draw([]);
     setMode(type);
@@ -72,15 +74,17 @@ export default function Snow({ complete, fx }) {
       .focus();
   }
   return (
-    <div className="winter-game">
+    <div className="winter-game" data-mode={mode}>
       <p>
-        Catch nine stars of snow! Tap, drag or use ← →. In gentle play, flakes
-        wait for you.
+        Catch nine snowflakes! Tap, drag or use ← →. In gentle play, flakes wait
+        for you.
       </p>
       <div
         className="winter-stage"
         role="slider"
         aria-label="Move the basket"
+        aria-valuemin="9"
+        aria-valuemax="91"
         aria-valuenow={Math.round(x)}
         tabIndex={0}
         onPointerDown={(e) => {
@@ -108,17 +112,29 @@ export default function Snow({ complete, fx }) {
             <span
               aria-hidden
               key={f.id}
-              className="winter-flake"
+              className={"winter-flake ice-" + (f.id % 3)}
               style={{ left: f.x + "%", top: f.y + "%" }}
-            >
-              {["❄", "❅", "❆"][f.id % 3]}
-            </span>
+            />
           ))}
         <div className="winter-basket" style={{ left: x + "%" }}>
-          <span key={score}>{score ? "✧".repeat(Math.min(4, score)) : ""}</span>
+          <span className="ice-load" aria-hidden="true">
+            {caught.slice(-3).map((kind, i) => (
+              <i key={score + "-" + i} className={"ice-" + kind} />
+            ))}
+          </span>
+          {score > 0 && (
+            <span key={score} className="ice-glint" aria-hidden="true" />
+          )}
         </div>
+        {!playing && mode === "ready" && (
+          <div className="ice-preview" aria-hidden="true">
+            {[0, 1, 2].map((kind) => (
+              <i key={kind} className={"ice-" + kind} />
+            ))}
+          </div>
+        )}
         <strong role="status">
-          {mode === "won" ? "A basket full of snow!" : score + " / 9"}
+          {mode === "won" ? "Nine crystals! Well caught!" : score + " / 9"}
         </strong>
       </div>
       {!playing && (

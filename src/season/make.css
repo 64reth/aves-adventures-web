@@ -11,9 +11,9 @@
   aspect-ratio: 4/3;
   overflow: hidden;
   border-radius: 18px;
-  background: #324471;
+  background: #324471 url("/world/winter/workbench.webp") center / cover;
 }
-.wm-scene svg {
+.wm-scene > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -120,4 +120,15 @@
   to {
     filter: drop-shadow(0 0 6px #ffe998) brightness(1.25);
   }
+}
+
+.wm-tools svg {
+  vertical-align: middle;
+}
+.wm-tools > div:empty {
+  display: none;
+}
+
+.wm-scene image {
+  image-rendering: pixelated;
 }
