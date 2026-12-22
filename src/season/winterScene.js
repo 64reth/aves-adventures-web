@@ -1,3 +1,4 @@
+import { plazaItems } from "../plaza";
 import { plazaOrigin, laneOrigin, worldHeight } from "../village";
 import { drawCast } from "../cast";
 
@@ -43,6 +44,7 @@ const load = () => {
     atlas: "winter/village.webp",
     props: "winter/crafts.webp",
     board: "board.png",
+    clues: "winter/clues.webp",
     santa: "winter/santa.webp",
   })) {
     preload(id, file);
@@ -60,7 +62,7 @@ const pads = [
 ];
 const scenery = [
   ["arch", 70, 333, 134],
-  ["arch", 698, 333, 134],
+  ["lamp", 700, 330, 92],
   ["lamp", 267, 154, 73],
   ["lamp", 500, 154, 73],
   ["lamp", 296, 307, 47],
@@ -100,13 +102,13 @@ function ground(c) {
   c.clip();
   const grad = c.createLinearGradient(0, 0, 768, 0);
   for (const [p, tint] of [
-    [0, "#99cf74"],
+    [0, "#414978"],
     [0.06, "#424b8c"],
     [0.14, "#5466aa"],
     [0.5, "#899fdb"],
     [0.86, "#5466aa"],
     [0.94, "#424b8c"],
-    [1, "#99cf74"],
+    [1, "#414978"],
   ])
     grad.addColorStop(p, tint);
   c.fillStyle = grad;
@@ -123,7 +125,7 @@ function ground(c) {
     c.fillRect(x, y, rand() * 5 + 1, 2);
   }
   const road = new Path2D(
-    "M-2 330 H770 M384 -1 V626 M136 171 Q143 254 384 315 Q633 257 630 171 M385 330 Q287 425 99 435 M385 330 Q495 418 667 435 M384 343 Q401 493 204 538 M384 343 Q373 493 570 538",
+    "M-2 330 H681 M384 -1 V626 M136 171 Q143 254 384 315 Q633 257 630 171 M385 330 Q287 425 99 435 M385 330 Q495 418 667 435 M384 343 Q401 493 204 538 M384 343 Q373 493 570 538",
   );
   const stone = document.createElement("canvas");
   stone.width = 96;
@@ -156,24 +158,6 @@ function ground(c) {
     c.lineWidth = w;
     c.strokeStyle = color;
     c.stroke(road);
-  }
-  // Carry the paving of both adjoining streets into the first few steps.
-  for (const side of [0, 1]) {
-    for (let n = 0; n < 78; n++) {
-      c.globalAlpha = (1 - n / 78) ** 1.4;
-      c.drawImage(
-        c.canvas,
-        plazaOrigin + (side ? 768 + 77 - n : n - 78),
-        282,
-        1,
-        96,
-        side ? 767 - n : n,
-        282,
-        1,
-        96,
-      );
-    }
-    c.globalAlpha = 1;
   }
   for (const [x, y, rx, ry] of pads) {
     halo(c, x, y, rx * 1.45, ry * 1.4, "#3c377ace");
@@ -307,8 +291,8 @@ const slots = [
 ];
 function draw(c, o, t, season, ave) {
   const id = o.station || o.prop;
-  const key = id === "trail" ? "lamp" : id;
-  const size = o.size || sizes[id] || 36;
+  const key = id === "trail" ? "lamp" : id === "grotto" ? "passport" : id;
+  const size = o.size || sizes[key] || 36;
   const { x, y } = o;
   const gift = id.startsWith("gift-");
   const box = winterSprites[key];
@@ -319,7 +303,27 @@ function draw(c, o, t, season, ave) {
     c.globalAlpha = 0.38;
   if (o.flip) c.scale(-1, 1);
   c.translate(-Math.round(size / 2), -h);
-  if (gift) {
+  if (o.clue != null) {
+    const lift = Math.round(Math.sin(t * 2 + x) * 2);
+    const image = art.clues;
+    if (image) {
+      const w = image.width / 2,
+        h = image.height / 2;
+      halo(c, 18, 18, 30, 30, "#ffef98f2");
+      c.drawImage(
+        image,
+        (o.clue % 2) * w,
+        Math.floor(o.clue / 2) * h,
+        w,
+        h,
+        -3,
+        -2 + lift,
+        42,
+        35,
+      );
+      sparkle(c, 31, 5, t, x);
+    }
+  } else if (gift) {
     const lift = Math.round(Math.sin(t * 2 + x) * 2);
     halo(c, 18, 22, 37, 31, "#ffe177c4");
     ornament(c, 22, 18, 15 + lift, 36);
@@ -336,6 +340,48 @@ function draw(c, o, t, season, ave) {
         py = Math.round(b * h);
       halo(c, px, py, size * 0.17, h * 0.17, "#ffbd467c");
       sparkle(c, px, py, t, i + x);
+    }
+    if (id === "grotto") {
+      if (season.unlocked) {
+        halo(c, size / 2, h - 21, 49, 49, "#ffdf61ed");
+        for (let i = 0; i < 9; i++)
+          sparkle(
+            c,
+            Math.round(size / 2 + Math.sin(i * 2.7) * 17),
+            Math.round(h - 14 - i * 4),
+            t,
+            i,
+          );
+      } else {
+        const shades = {
+          b: "#452642",
+          g: "#ffbb34",
+          s: "#c67c23",
+          w: "#fff7c7",
+        };
+        [
+          "...bbbbb...",
+          "..bwwgggb..",
+          ".bwgbbbgsb.",
+          ".bgb...bgb.",
+          ".bgb...bgb.",
+          "bbbbbbbbbbb",
+          "bwwwwggggsb",
+          "bwggbbbggsb",
+          "bgggbbbggsb",
+          "bggggbgggsb",
+          "bgggbbbggsb",
+          "bsssssssssb",
+          ".bbbbbbbbb.",
+        ].forEach((line, j) => {
+          for (let i = 0; i < line.length; i++) {
+            const tint = shades[line[i]];
+            if (!tint) continue;
+            c.fillStyle = tint;
+            c.fillRect(Math.floor(size / 2) - 11 + i * 2, h - 34 + j * 2, 2, 2);
+          }
+        });
+      }
     }
     if (key === "centre") {
       for (const [i, [a, b]] of slots.entries()) {
@@ -445,4 +491,59 @@ function outfit(c, x, y, row) {
   }
   c.restore();
 }
-export const winterScene = { ground, draw, weather: flakes, scenery, load, outfit };
+
+const stations = [
+  ...[
+    [285, 380, "Bell"],
+    [204, 229, "Mitten"],
+    [461, 395, "Boots"],
+  ].map(([x, y, label], clue) => ({
+    x,
+    y,
+    label,
+    clue,
+    station: "clue-" + clue,
+    to: "station:clue-" + clue,
+    district: "/plaza",
+    w: 0,
+    h: 0,
+    rise: 36,
+  })),
+  ...plazaItems.map((s) =>
+    s.station === "passport"
+      ? {
+          ...s,
+          station: "grotto",
+          to: "station:grotto",
+          label: "Santa’s Grotto",
+          pinOffset: 16,
+        }
+      : s,
+  ),
+];
+function boundary(c, x, y, sprites) {
+  if (!art.atlas || !art.props) return false;
+  c.drawImage(sprites.hedge, x - 32, y - 23, 64, 32);
+  const size = 39 + Math.round(6 * Math.sin((x + y) * 0.25));
+  // Use a whole fir silhouette, then a snow-laden lower branch and lights.
+  c.drawImage(art.props, 0, 0, 160, 160, x - 20, y - size + 6, 40, size);
+  c.drawImage(art.atlas, 1100, 1140, 116, 78, x - 22, y - 18, 44, 29);
+  if ((x + y) % 3 === 0) halo(c, x, y - 12, 15, 12, "#ffcf6484");
+  return true;
+}
+export const winterScene = {
+  ground,
+  draw,
+  weather: flakes,
+  scenery,
+  load,
+  outfit,
+  stations,
+  hidden: (s, theme) => s.clue != null && theme?.clues?.includes(s.clue),
+  gate: draw,
+  boundary,
+  mapArt: "url(/world/winter/village.webp) center / 300% 300% no-repeat",
+  edgeColour: "#28376e",
+  forestFilter: "hue-rotate(85deg) saturate(0.58) brightness(0.68)",
+  veil: "#485ca56b",
+};

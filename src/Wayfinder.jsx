@@ -13,7 +13,7 @@ const places = [
   ["/", "Adventure Square", "fountain"],
   ["/shop", "Storybook Shop", "shop"],
 ];
-export default function Wayfinder({ path, go }) {
+export default function Wayfinder({ path, go, scene }) {
   const ref = useRef();
   useEffect(() => {
     ref.current.close();
@@ -52,7 +52,7 @@ export default function Wayfinder({ path, go }) {
           <X />
         </button>
         <h2 id="map-heading">Little World</h2>
-        <p>Paths loop both ways. Tap to travel.</p>
+        <p>Town paths loop. The plaza has one gate on Village Lane.</p>
         <div className="places">
           <svg
             aria-hidden="true"
@@ -110,11 +110,24 @@ export default function Wayfinder({ path, go }) {
               <span>{label}</span>
             </a>
           ))}
+          <a
+            className="plaza-map"
+            href="/plaza"
+            aria-current={path === "/plaza" ? "location" : undefined}
+            onClick={visit}
+          >
+            <i
+              aria-hidden="true"
+              style={{
+                background:
+                  scene?.mapArt ||
+                  "url(/world/board.png) center/contain no-repeat",
+              }}
+            />
+            <span>Season’s Plaza</span>
+          </a>
         </div>
         <div className="stamps" style={{ flexWrap: "wrap" }}>
-          <a href="/plaza" onClick={visit}>
-            Season’s Plaza
-          </a>
           <a href="/notice" onClick={visit}>
             Noticeboard
           </a>

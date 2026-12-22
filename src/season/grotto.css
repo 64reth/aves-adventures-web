@@ -1,0 +1,463 @@
+.np {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  background:
+    linear-gradient(#29132899, #290e25ed),
+    url(/world/winter/cabin.webp) center/cover;
+  color: #fff4d4;
+  font:
+    700 17px/1.2 "Baloo 2",
+    sans-serif;
+  padding: max(6px, env(safe-area-inset-top))
+    max(6px, env(safe-area-inset-right), env(safe-area-inset-left))
+    max(6px, env(safe-area-inset-bottom));
+}
+.np-bar,
+.np-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  max-width: 900px;
+  margin: auto;
+  width: 100%;
+}
+.np-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.np small {
+  display: block;
+  max-width: 540px;
+  font-size: 14px;
+  margin: 8px auto;
+}
+.np strong {
+  font-size: 22px;
+}
+.np-scene {
+  margin: 6px auto;
+  width: min(100%, 105dvh);
+  height: min(70dvh, 61vw);
+  min-height: min(98vw, 46dvh);
+}
+.np-scene canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  touch-action: none;
+  cursor: pointer;
+}
+.np-card {
+  max-width: 570px;
+  padding: 12px;
+  margin: 10px auto;
+  background: var(--paper);
+  border: 4px double #ae7935;
+  border-radius: 22px;
+  color: #61243a;
+}
+.np-card p,
+.np-card h2 {
+  margin: 6px auto;
+}
+.np-card input {
+  width: 96%;
+  padding: 9px;
+  margin: 3px;
+  border: 1px solid #9a6748;
+  border-radius: 9px;
+  font: inherit;
+  background: #fff;
+  color: #4c2a29;
+  user-select: text;
+}
+.np fieldset {
+  border: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.np .fest-btn {
+  font-size: 16px;
+  padding: 5px 9px;
+  margin: 2px;
+}
+.np .fest-btn:disabled {
+  opacity: 0.55;
+}
+.np fieldset [aria-pressed="true"],
+.np-preview article {
+  background: var(--ink);
+  color: white;
+  box-shadow: none;
+}
+.np fieldset i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 100%;
+  border: 1px solid currentColor;
+  margin-right: 4px;
+}
+.np-preview article {
+  border-radius: 8px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+  margin-bottom: 15px;
+  border: 6px double var(--paper);
+}
+.np-preview article p {
+  background: var(--paper);
+  color: #642136;
+  padding: 6px;
+}
+@media (max-width: 420px) {
+  .np .fest-btn {
+    font-size: 15px;
+    padding: 5px 6px;
+  }
+  .np-card {
+    padding: 6px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .np-scene {
+    width: 105dvh;
+    height: 70dvh;
+    min-height: 0;
+    margin: 0 auto;
+  }
+  .np-scene + div {
+    flex-wrap: nowrap;
+  }
+  .np:has(.np-scene) > strong {
+    display: none;
+  }
+  .np:has(.np-scene) .np-bar {
+    position: absolute;
+    inset: 5px 0 auto;
+    width: 96%;
+    pointer-events: none;
+  }
+  .np:has(.np-scene) button {
+    pointer-events: auto;
+  }
+}
+.airfilm,
+.air-sky,
+.air-town,
+.air-desk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.airfilm {
+  background: url(/world/winter/cabin.webp) center/cover;
+  isolation: isolate;
+}
+.airfilm > strong,
+.airfilm > button {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.airfilm > strong {
+  top: 12%;
+  text-shadow: 1px 2px #352540;
+  background: #261a3ebd;
+  border-radius: 22px;
+  padding: 8px 16px;
+}
+.airfilm > button {
+  bottom: max(6%, env(safe-area-inset-bottom));
+}
+.air-sky {
+  background: url(/world/winter/flight.webp) center/cover;
+  animation: sky 13s both;
+}
+@keyframes sky {
+  0%,
+  21% {
+    opacity: 0;
+    background-position: 0 100%;
+  }
+  29%,
+  48% {
+    opacity: 1;
+    background-position: 0 90%;
+  }
+  65% {
+    background-position: 48% 10%;
+    transform: scale(1.15);
+  }
+  82%,
+  100% {
+    background-position: 90% 80%;
+    transform: scale(1.55);
+    opacity: 1;
+  }
+}
+.air-town {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  animation: town 13s both;
+}
+.air-town i {
+  flex: none;
+  width: min(42vw, 50vh);
+  aspect-ratio: 1;
+  background: url(/world/winter/village.webp) 0 0/300% 300%;
+}
+.air-town i:nth-child(2) {
+  background-position: 50% 0;
+}
+.air-town i:last-child {
+  background-position: 100% 0;
+}
+@keyframes town {
+  0%,
+  24% {
+    transform: translateY(100%);
+  }
+  31% {
+    transform: translateY(0);
+  }
+  48%,
+  100% {
+    transform: translateY(100%) scale(0.45);
+  }
+}
+.air-desk {
+  background: url(/world/winter/cabin.webp) center/cover;
+  opacity: 0;
+  animation: desk 13s both;
+}
+.air-desk .nick-portrait {
+  height: min(115vh, 135vw);
+  top: 13%;
+}
+.air-desk:after {
+  content: "";
+  position: absolute;
+  inset: 72% 0 0;
+  background: linear-gradient(#5f241133, #40152c99),url(/world/winter/cabin.webp) left bottom / 700% 400%;
+  border-top: 8px solid #9c4c22;
+}
+@keyframes desk {
+  80% {
+    opacity: 0;
+  }
+  86%,
+  100% {
+    opacity: 1;
+  }
+}
+.air-route {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: min(43vw, 32vh);
+  aspect-ratio: 1.55;
+  animation: fly 13s both;
+}
+@keyframes fly {
+  0%,
+  18% {
+    transform: translate(-50%, -30%);
+  }
+  25% {
+    transform: translate(-62%, -95%) rotate(-12deg) scale(0.78);
+  }
+  34% {
+    transform: translate(-92%, -65%) scale(0.6);
+  }
+  49% {
+    transform: translate(-18%, -115%) rotate(-14deg) scale(0.64);
+  }
+  60% {
+    transform: translate(-85%, -50%) scale(0.51);
+  }
+  70% {
+    transform: translate(-50%, -110%) scale(0.5);
+  }
+  81% {
+    transform: translate(5%, 8%) scale(0.04);
+  }
+  83% {
+    transform: translate(-330%, 20%) scale(0.26);
+  }
+  91%,
+  100% {
+    transform: translate(-50%, 48%) scale(0.72);
+  }
+}
+.air-letter,
+.air-pocket,
+.air-flap,
+.air-note {
+  position: absolute;
+  inset: 0;
+}
+.air-letter {
+  background: var(--ink);
+  border: 3px solid #ffd483;
+  border-radius: 6px;
+  box-shadow: 0 0 30px #ffe697;
+}
+.air-pocket {
+  background: linear-gradient(30deg, #fff4, transparent), var(--ink);
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+}
+.air-note {
+  background: var(--paper);
+  color: #952e39;
+  padding: 6%;
+  animation: fold 13s both;
+  line-height: 1.2;
+  border: 4px double #daa653;
+}
+@keyframes fold {
+  0% {
+    transform: translateY(-115%) scale(1.12, 1.4);
+  }
+  7%,
+  97%,
+  100% {
+    transform: translateY(-84%);
+  }
+  13%,
+  92% {
+    transform: none;
+  }
+}
+.air-flap {
+  background: var(--ink);
+  filter: brightness(1.25);
+  clip-path: polygon(0 0, 100% 0, 50% 66%);
+  animation: seal 13s both;
+  transform-origin: top;
+}
+@keyframes seal {
+  0%,
+  12%,
+  94%,
+  100% {
+    transform: rotateX(180deg);
+  }
+  16%,
+  91% {
+    transform: none;
+  }
+}
+.air-letter b {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%, -50%);
+  padding: 6%;
+  border-radius: 50%;
+  background: #ac1731;
+  color: #ffcf58;
+  border: 3px double;
+  animation: stamp 13s both;
+}
+@keyframes stamp {
+  0%,
+  15%,
+  93%,
+  100% {
+    opacity: 0;
+  }
+  17%,
+  91% {
+    opacity: 1;
+  }
+}
+.air-letter svg {
+  position: absolute;
+  width: 46%;
+  top: 0;
+  animation:
+    wing 0.36s infinite alternate,
+    feather 13s both;
+}
+@keyframes wing {
+  to {
+    rotate: 12deg;
+    top: -16%;
+  }
+}
+@keyframes feather {
+  0%,
+  17%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  21%,
+  88% {
+    opacity: 1;
+  }
+}
+.air-route span {
+  position: absolute;
+  color: #ffea84;
+  text-shadow: 0 0 8px white;
+  animation: glint 1.2s calc(var(--i) * 0.11s + 2.6s) 7 both;
+}
+@keyframes glint {
+  0% {
+    opacity: 0;
+    left: 45%;
+    top: 45%;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    left: -122%;
+    top: 122%;
+  }
+}
+.air-still * {
+  animation: none !important;
+}
+.air-still .air-route {
+  transform: translate(-50%, -50%);
+}
+.air-still span,
+.air-still .air-town {
+  display: none;
+}
+.np.np-room {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(ellipse at center, #823628, #2a1429);
+}
+.np-room .np-bar,
+.np-room .np-actions {
+  margin: 0 auto;
+}
+.np-room > strong {
+  margin: auto 0 0;
+}
+.np-room small {
+  margin-bottom: auto;
+}
+.np-scene {
+  flex: none;
+}
+@media (orientation: portrait) {
+  .np-scene {
+    height: min(123vw, 61dvh);
+  }
+}

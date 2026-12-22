@@ -90,7 +90,7 @@ export default function TrailBook({ path, journal }) {
   useEffect(() => {
     dialog.current?.close();
   }, [path]);
-  const outdoor = isStreet(path);
+  const outdoor = isStreet(path) && path !== "/plaza";
   const inside = path === step?.path;
   const close = () => dialog.current.close();
   const walk = () => {
@@ -201,7 +201,9 @@ export default function TrailBook({ path, journal }) {
                 </h3>
                 {!outdoor && !inside && (
                   <p>
-                    Step outside first, then open this book to walk with me.
+                    {path === "/plaza"
+                      ? "Leave through the west arch to Village Lane, then open this book to walk with me."
+                      : "Step outside first, then open this book to walk with me."}
                   </p>
                 )}
                 <button

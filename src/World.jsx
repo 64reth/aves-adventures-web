@@ -1,5 +1,12 @@
 import { plazaItems, plazaGround, drawPlaza } from "./plaza";
-import { plazaOrigin } from "./village";
+import {
+  courtyard,
+  drawBoundary,
+  insideCourt,
+  exitGate,
+  laneGate,
+  gardenGate,
+} from "./courtyard";
 import Library from "./Library";
 import {
   movementMs,
@@ -76,7 +83,9 @@ export default function World({
         })),
         { x: 400, y: 406, to: "/", label: "Leave bookshop" },
       ]
-    : [...outdoorStops, ...plazaItems];
+    : plaza
+      ? [...(season?.scene?.stations || plazaItems), exitGate]
+      : outdoorStops;
   const friends = encounters.filter(
     (a) => a.scene === (shop ? "shop" : "square"),
   );
@@ -88,36 +97,42 @@ export default function World({
       return;
     }
     const people = createPeople(shop, go);
+    if (plaza) people.actors.length = 0;
+    const looping = !shop && !plaza;
     let district = plaza ? "/plaza" : lane ? "/lane" : "/";
     const { items, bg } = shop
       ? { items: scenery(true, false), bg: ground(true, false) }
-      : streets();
+      : plaza
+        ? courtyard(spots)
+        : streets();
     let scene = season?.scene;
     let groundStyle = season?.ground;
     function paintDistrict() {
       scene?.load?.();
-      (scene?.ground || plazaGround)(bg.getContext("2d"), groundStyle);
+      if (plaza)
+        (scene?.ground || plazaGround)(bg.getContext("2d"), groundStyle);
     }
     if (!shop) {
       paintDistrict();
-      items.push(...plazaItems.map((item) => ({ ...item })));
     }
     const ave = shop
         ? { x: 400, y: 395, row: 3 }
         : plaza
-          ? { x: plazaOrigin + 384, y: 348, row: 0 }
+          ? returnFrom === "/lane"
+            ? { x: 154, y: 336, row: 2 }
+            : { x: 384, y: 348, row: 0 }
           : streetStart(lane, returnFrom),
       keys = new Set();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const outside = !shop;
-    const localX = (x) => (outside ? wrap(x, worldWidth) : x);
-    const localY = (y) => (outside ? wrap(y, worldHeight) : y);
-    const closest = (p) => (outside ? nearPoint(p, ave) : p);
+    const localX = (x) => (looping ? wrap(x, worldWidth) : x);
+    const localY = (y) => (looping ? wrap(y, worldHeight) : y);
+    const closest = (p) => (looping ? nearPoint(p, ave) : p);
     const height = (x, y) =>
-      outside ? bridge.height(localX(x), localY(y)) : 0;
+      looping ? bridge.height(localX(x), localY(y)) : 0;
     // Only edge-straddling footprints need copies in canonical collision space.
     const solids = items.flatMap((o) => {
-      if (shop) return [o];
+      if (!looping) return [o];
       const row = [o];
       if (o.x < o.w) row.push({ ...o, x: o.x + worldWidth });
       if (o.x + o.w > worldWidth) row.push({ ...o, x: o.x - worldWidth });
@@ -175,7 +190,8 @@ export default function World({
         )
       )
         return false;
-      if (outside && !bridge.open(x, y)) return false;
+      if (plaza && !insideCourt(x, y)) return false;
+      if (looping && !bridge.open(x, y)) return false;
       if (
         people.actors.some(
           (a) => ((x - a.x) / 26) ** 2 + ((y - a.y) / 15) ** 2 < 1,
@@ -224,7 +240,7 @@ export default function World({
         ave,
         goal,
         open,
-        outside && !exact ? nearPoint : null,
+        looping && !exact ? nearPoint : null,
         shop ? Infinity : 20000,
       );
     function headTo(x, y, to, exact = false) {
@@ -256,7 +272,10 @@ export default function World({
       }
       points = plan(goal, exact);
       const end = points.at(-1) ?? ave;
-      arrival = shop || dist(end, nearPoint(goal, end)) < 1 ? to : null;
+      arrival =
+        shop || dist(end, looping ? nearPoint(goal, end) : goal) < 1
+          ? to
+          : null;
     }
     function greet(actor) {
       keys.clear();
@@ -275,6 +294,7 @@ export default function World({
         );
       }
       if (!shop) {
+        if (s.exit) return headTo(38, 330, "/lane");
         if (s.station) return headTo(s.x, s.y + 36, s);
         if (s.to === "/lane") return headTo(laneOrigin + 130, 330);
         if (s.to === "/") return headTo(555, 335);
@@ -283,6 +303,8 @@ export default function World({
       }
       headTo(s.x, s.y + (s.to === "/" ? -9 : s.book && shop ? 61 : 43), s.to);
     };
+    const available = (item) =>
+      !live.current.season?.scene?.hidden?.(item, live.current.season);
     function tap(e) {
       const r = el.getBoundingClientRect();
       const px = ((e.clientX - r.left) * el.width) / r.width + ox,
@@ -296,10 +318,24 @@ export default function World({
       if (!shop) {
         if (Math.abs(x - (laneOrigin + 645)) < 20 && y > 490 && y < 545)
           return action.current(spots.find((s) => s.to === "/links"));
-        const stop = spots.find((a) =>
-          a.station
-            ? Math.abs(x - a.x) < a.w + 12 && y < a.y + 12 && y > a.y - a.rise
-            : a.name && Math.abs(x - a.x) < 80 && y < a.y + 15 && y > a.y - 120,
+        if (plaza && x < 96 && y >= 244 && y <= 360)
+          return action.current(exitGate);
+        if (
+          looping &&
+          Math.abs(x - laneGate.x) < 55 &&
+          y > laneGate.y - 93 &&
+          y <= laneGate.y + 12
+        )
+          return action.current(laneGate);
+        const stop = spots.find(
+          (a) =>
+            available(a) &&
+            (a.station
+              ? Math.abs(x - a.x) < a.w + 12 && y < a.y + 12 && y > a.y - a.rise
+              : a.name &&
+                Math.abs(x - a.x) < 80 &&
+                y < a.y + 15 &&
+                y > a.y - 120),
         );
         if (stop) return action.current(stop);
       }
@@ -313,11 +349,11 @@ export default function World({
         );
         if (shelf) return headTo(shelf.x, shelf.y + 32, "/books");
       }
-      if (!shop && Math.abs(x - 418) < 106 && y > 40 && y < 255)
+      if (looping && Math.abs(x - 418) < 106 && y > 40 && y < 255)
         return action.current(spots[0]);
-      if (!shop && Math.abs(x - 166) < 97 && y > 61 && y < 222)
+      if (looping && Math.abs(x - 166) < 97 && y > 61 && y < 222)
         return action.current(spots[2]);
-      headTo(px, outside ? py + bridge.groundY(x, y) - y : py, undefined, true);
+      headTo(px, looping ? py + bridge.groundY(x, y) - y : py, undefined, true);
     }
     function down(e) {
       if (
@@ -341,7 +377,9 @@ export default function World({
         e.target.tagName !== "A"
       ) {
         const nearest = [
-          ...spots.map((s) => (shop ? s : { ...s, ...doorstep(s.to) })),
+          ...spots
+            .filter(available)
+            .map((s) => (!looping ? s : { ...s, ...doorstep(s.to) })),
           ...people.actors,
         ].sort((a, b) => dist(closest(a), ave) - dist(closest(b), ave))[0];
         const near = dist(closest(nearest), ave) < 76 ? nearest : null;
@@ -354,9 +392,8 @@ export default function World({
     const up = (e) => keys.delete(e.key),
       blur = () => keys.clear();
     function followGuide(event) {
-      if (event.detail === "/plaza") return headTo(plazaOrigin + 384, 348);
       const spot = spots.find((s) => s.to === event.detail);
-      if (spot) {
+      if (spot && available(spot)) {
         action.current(spot);
         guided = points.length > 0;
       } else if (event.detail === null && guided) {
@@ -387,7 +424,8 @@ export default function World({
       last = now;
       elapsed += dt;
       const t = reduced ? 0 : elapsed * 0.001;
-      people.tick(dt, outside ? nearPoint(ave, { x: 400, y: 335 }) : ave);
+      if (!plaza)
+        people.tick(dt, looping ? nearPoint(ave, { x: 400, y: 335 }) : ave);
       if (
         outside &&
         (groundStyle !== live.current.season?.ground ||
@@ -445,7 +483,17 @@ export default function World({
         go("/");
         return;
       }
-      if (outside && keys.size && ave.y < start.y) {
+      if (
+        plaza &&
+        keys.size &&
+        ave.x <= 39 &&
+        ave.x < start.x &&
+        Math.abs(ave.y - 330) <= 30
+      ) {
+        go("/lane");
+        return;
+      }
+      if (looping && keys.size && ave.y < start.y) {
         const entry = spots.find((s) => {
           const place = doorstep(s.to);
           const door = place && closest(place);
@@ -461,13 +509,8 @@ export default function World({
           return;
         }
       }
-      const area =
-        localX(ave.x) >= plazaOrigin
-          ? "/plaza"
-          : localX(ave.x) >= laneOrigin
-            ? "/lane"
-            : "/";
-      if (!shop && district !== area) {
+      const area = localX(ave.x) >= laneOrigin ? "/lane" : "/";
+      if (looping && district !== area) {
         district = area;
         cross(area);
       }
@@ -497,6 +540,11 @@ export default function World({
         h / 2 - 150,
         650 - h / 2,
       );
+      if (plaza) {
+        const marginX = Math.max(115, (w - laneOrigin) / 2);
+        cameraX = clamp(cameraX, w / 2 - marginX, laneOrigin + marginX - w / 2);
+        cameraY = clamp(cameraY, h / 2 - 192, worldHeight + 120 - h / 2);
+      }
       ox = round(cameraX - w / 2);
       oy = round(cameraY - h / 2);
       el.dataset.lift = height(ave.x, ave.y).toFixed(2);
@@ -513,7 +561,10 @@ export default function World({
       c.setTransform(1, 0, 0, 1, -ox, -oy);
       const copies = [];
       if (shop) c.drawImage(bg, -200, -150);
-      else {
+      else if (plaza) {
+        drawBoundary(c, bg, sprites, scene);
+        copies.push({ dx: 0, dy: 0 });
+      } else {
         // Include a generous apron for canopies, shadows, and overhanging roofs.
         const firstX = Math.floor((ox - 185) / worldWidth) * worldWidth;
         const firstY = Math.floor((oy - 60) / worldHeight) * worldHeight;
@@ -534,6 +585,7 @@ export default function World({
           const item = spots[i];
           const hidden =
             item.district !== district ||
+            !available(item) ||
             (item.station?.startsWith("gift-") &&
               !live.current.season?.collectibles);
           if (b.hidden !== hidden) b.hidden = hidden;
@@ -541,9 +593,12 @@ export default function World({
       const sizes = controls.map((b) => [b.offsetWidth, b.offsetHeight]);
       controls.forEach((b, i) => {
         if (b.hidden) return;
-        const pos = shop
-          ? spots[i]
+        const pos = !looping
+          ? { ...spots[i] }
           : nearPoint(spots[i], { x: cameraX, y: cameraY });
+        if (spots[i].to === "/plaza") pos.y -= 47;
+        pos.y += spots[i].pinOffset || 0;
+        if (spots[i].clue != null) pos.y -= 14;
         if (spots[i].station?.startsWith("gift-")) pos.y += 23;
         const px = ((pos.x - ox) * el.clientWidth) / w;
         const limit = sizes[i][0] / 2 + 7;
@@ -551,7 +606,7 @@ export default function World({
           px < limit ||
           px > el.clientWidth - limit ||
           (outside && (pos.y < oy + 0.13 * h || pos.y > oy + 0.87 * h));
-        if (spots[i].station) {
+        if (spots[i].station || spots[i].exit || spots[i].to === "/plaza") {
           const screenY = ((pos.y - oy) * cssHeight) / h;
           const clipped = edge || screenY < 80 || screenY > cssHeight - 80;
           b.style.visibility = clipped ? "hidden" : "";
@@ -642,35 +697,58 @@ export default function World({
         });
       }
       for (const { dx, dy } of copies) {
-        for (let i = 0; i < 38; i++) {
-          const sy = wrap(i * 39 + t * 22, worldHeight);
-          ellipse(
-            c,
-            dx + brookX(sy) + 26 * Math.sin(i * 3.41),
-            dy + sy,
-            5,
-            1,
-            "#edffff88",
-          );
-        }
+        if (looping)
+          for (let i = 0; i < 38; i++) {
+            const sy = wrap(i * 39 + t * 22, worldHeight);
+            ellipse(
+              c,
+              dx + brookX(sy) + 26 * Math.sin(i * 3.41),
+              dy + sy,
+              5,
+              1,
+              "#edffff88",
+            );
+          }
         c.save();
         c.translate(dx, dy);
-        bridge.back(c, t);
+        if (looping) bridge.back(c, t);
         c.restore();
         // A single ordered list keeps Ave, the rail and neighbours in depth
         // order even when a canopy and its trunk lie on opposite map edges.
-        for (const o of scene?.scenery || []) {
-          const x = o.x + dx,
-            y = o.y + dy;
-          if (
-            x + o.size < ox ||
-            x - o.size > ox + w ||
-            y < oy - 10 ||
-            y > oy + h + o.size * 1.3
-          )
-            continue;
-          drawList.push({ ...o, x, y });
+        if (looping) {
+          const gate = {
+            ...laneGate,
+            x: laneGate.x + dx,
+            y: laneGate.y + dy,
+            prop: "arch",
+            size: 109,
+          };
+          drawList.push({
+            ...gate,
+            draw: () =>
+              (scene?.gate || gardenGate)(
+                c,
+                gate,
+                t,
+                live.current.season,
+                ave,
+                sprites,
+              ),
+          });
         }
+        if (plaza)
+          for (const o of scene?.scenery || []) {
+            const x = o.x + dx,
+              y = o.y + dy;
+            if (
+              x + o.size < ox ||
+              x - o.size > ox + w ||
+              y < oy - 10 ||
+              y > oy + h + o.size * 1.3
+            )
+              continue;
+            drawList.push({ ...o, x, y });
+          }
         for (const o of items) {
           const x = o.x + dx,
             y = o.y + dy;
@@ -696,7 +774,7 @@ export default function World({
           });
         drawList.push({
           y: bridge.frontY + dy,
-          draw: translated(() => bridge.front(c, t)),
+          draw: translated(() => looping && bridge.front(c, t)),
         });
       }
       if (points.length) {
@@ -715,6 +793,7 @@ export default function World({
         ellipse(c, x, y - height(x, y), 5, 3, "#ffe8b5");
       }
       for (const o of drawList.sort((a, b) => a.y - b.y)) {
+        if (!available(o)) continue;
         if (o.station || o.prop) {
           (scene?.draw || live.current.season?.renderStation || drawPlaza)(
             c,
@@ -803,23 +882,24 @@ export default function World({
           );
         }
       const weather = scene?.weather || live.current.season?.weather;
-      if (weather)
+      if (weather && plaza)
         for (const { dx, dy } of copies) {
           if (
-            dx + plazaOrigin < ox + w &&
+            dx < ox + w &&
             dx + worldWidth > ox &&
             dy + worldHeight > oy &&
             dy < oy + h
           )
             weather(c, dx, dy, t);
         }
-      for (const { dx, dy } of copies)
-        for (let i = 0; i < 68; i++) {
-          const x =
-            dx + wrap(i * 117 + t * 13 + Math.sin(t + i) * 12, worldWidth);
-          const y = dy + wrap(i * 53 + t * 19, worldHeight);
-          ellipse(c, x, y, 2, 1.4, "#ffebebcd");
-        }
+      if (looping)
+        for (const { dx, dy } of copies)
+          for (let i = 0; i < 68; i++) {
+            const x =
+              dx + wrap(i * 117 + t * 13 + Math.sin(t + i) * 12, worldWidth);
+            const y = dy + wrap(i * 53 + t * 19, worldHeight);
+            ellipse(c, x, y, 2, 1.4, "#ffebebcd");
+          }
       frame = requestAnimationFrame(draw);
     }
     Promise.all(
@@ -828,6 +908,7 @@ export default function World({
           ...items.filter((o) => !o.station).map((o) => o.name),
           "ave",
           "ave-idle",
+          ...(!shop ? ["pine", "hedge", "fence"] : []),
         ]),
       ]
         .map((n) => load(n))
@@ -848,7 +929,7 @@ export default function World({
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, []);
+  }, [plaza ? season?.scene : null]);
   return (
     <section
       className={
@@ -902,7 +983,7 @@ export default function World({
             data-to={s.to}
             className={
               "pin " +
-              (s.book ? "cover " : "door ") +
+              (s.clue != null ? "clue " : s.book ? "cover " : "door ") +
               (s.book?.featured ? "latest" : "")
             }
             aria-label={

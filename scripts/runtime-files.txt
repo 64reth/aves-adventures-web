@@ -156,3 +156,7 @@ world/winter/crystals.webp
 world/winter/santa.webp
 world/winter/village.webp
 world/winter/workbench.webp
+world/winter/santa-call.mp3
+world/winter/santa-thanks.mp3
+world/winter/cabin.webp
+world/winter/flight.webp

@@ -169,3 +169,43 @@
     font-size: 13px;
   }
 }
+
+.places .plaza-map {
+  grid-column: 4 / 6;
+  grid-row: 2;
+  border: 3px dashed #447551;
+  border-radius: 18px;
+  background: #e2f6d9;
+  margin: 3px;
+  position: relative;
+  min-height: 46px;
+}
+.places .plaza-map::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 10px;
+  background: #fbe4a3;
+  bottom: -7px;
+  left: 22%;
+}
+.plaza .pin.clue {
+  box-shadow:none;
+  background:transparent;
+  color:transparent;
+  border:none;
+  width:44px;
+  height:44px;
+  overflow:hidden;
+}
+.plaza .pin.clue:focus-visible {outline:3px solid #602659; background:#fff6;}
+
+.places .plaza-map i {
+  width: clamp(44px, 8dvh, 80px);
+  aspect-ratio: 1;
+  margin-bottom: -4px;
+  display:block;
+}
+@media (max-height: 480px) {
+ .places .plaza-map i {display:none;}
+}

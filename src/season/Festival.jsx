@@ -17,7 +17,12 @@ export function useSeasons(path, go, sound) {
   const [page, show] = useState(null);
   const [events, setEvents] = useState(() => {
     try {
-      return readPassport(localStorage);
+      const saved = readPassport(localStorage);
+      for (const pack of packs) {
+        if (pack.restore && saved[pack.id])
+          saved[pack.id] = pack.restore(saved[pack.id]);
+      }
+      return saved;
     } catch {
       return {};
     }
@@ -26,7 +31,7 @@ export function useSeasons(path, go, sound) {
     options.has("event") || options.has("date"),
   );
   useEffect(() => {
-    if (page || options.has("date") || options.has("event")) return;
+    if (options.has("date") || options.has("event")) return;
     let timer;
     const refresh = () => {
       clearTimeout(timer);
@@ -39,7 +44,7 @@ export function useSeasons(path, go, sound) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [page]);
+  }, []);
   const available = activePacks(packs, date, options.get("event"));
   const pack = available.find((p) => p.id === selected) || available[0];
   const record = events[pack?.id] || {};
@@ -106,7 +111,10 @@ export function useSeasons(path, go, sound) {
     temporary,
     music,
     sound,
-    station: (slot) => open(pack?.stations?.[slot] || slot),
+    station: (slot) => {
+      const id = pack?.stations?.[slot] || slot;
+      open(pack?.station?.(id, record, update) ?? id);
+    },
     theme: {
       ...pack?.theme,
       ...pack?.decorate?.(record),
@@ -122,6 +130,7 @@ const silent = () => () => {};
 export function Festival(props) {
   const { pack, page, path, music, sound, open } = props;
   const Trail = pack?.Trail;
+  const Interior = path === "/plaza" && pack?.interiors?.[page];
   return (
     <Audio
       key={pack?.id}
@@ -135,16 +144,22 @@ export function Festival(props) {
       {(fx) => (
         <>
           {path === "/plaza" && (
-            <button
-              className="fest-launch"
-              data-pack={pack?.id}
-              onClick={() => open("board")}
-            >
-              {pack?.badge} {pack?.title || "Season’s Plaza"}
-            </button>
+            <div className="festival-controls">
+              <button
+                className="fest-launch"
+                data-pack={pack?.id}
+                onClick={() => open("board")}
+              >
+                {pack?.badge} {pack?.title || "Season’s Plaza"}
+              </button>
+              {Trail && !page && <Trail {...props} fx={fx} />}
+            </div>
           )}
-          {Trail && !page && <Trail {...props} fx={fx} />}
-          {page && <Panel key={page} {...props} fx={fx} />}
+          {Interior ? (
+            <Interior {...props} fx={fx} />
+          ) : (
+            page && <Panel key={page} {...props} fx={fx} />
+          )}
         </>
       )}
     </Audio>
@@ -176,7 +191,10 @@ function Panel(props) {
   const count = list.filter(([id]) => done[id]).length;
   const ready = pack && count === list.length;
   const activity = list.find(([id]) => id === page);
-  const Game = activity?.[4] || (page === "stage" && ready && pack.Finale);
+  const Game =
+    pack?.encounters?.[page] ||
+    activity?.[4] ||
+    (page === "stage" && ready && pack.Finale);
   const gift =
     page.startsWith("gift-") && pack?.gifts?.[Number(page.slice(5)) + 1];
   const passport = page === "passport";
@@ -184,7 +202,9 @@ function Panel(props) {
     ? "Explorer’s Passport"
     : gift
       ? "A little surprise"
-      : activity?.[1] || (Game ? pack.title : pack?.quest || "Season’s Plaza");
+      : pack?.titles?.[page] ||
+        activity?.[1] ||
+        (Game ? pack.title : pack?.quest || "Season’s Plaza");
   return (
     <dialog
       data-pack={pack?.id}
@@ -244,6 +264,7 @@ function Panel(props) {
                   </div>
                 )}
                 <h3>{p.title}</h3>
+                {p.rewards?.(events[p.id])}
                 {p.activities.map(([id, label]) => {
                   const souvenir = events[p.id]?.done?.[id];
                   return (

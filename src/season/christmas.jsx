@@ -1,136 +1,189 @@
 import "./finale.css";
 import "./christmas.css";
-import React, { lazy, useState } from "react";
+import { clues, restoreQuest, resolveStation } from "./santaQuest";
+import React, { lazy, useState, useEffect, useRef, Suspense } from "react";
 import { winterScene } from "./winterScene";
 import { useWinterAudio } from "./audio";
 const Make = lazy(() => import("./Make"));
 const Snow = lazy(() => import("./Snow"));
 const Finale = lazy(() => import("./Finale"));
 
-const clues = [
-  [
-    "/shop",
-    "Taco",
-    "A red coat brushed past my shelf. Look for a place where stories sit in rows.",
-    "Storybook Shop",
-    "A bell between two books",
-  ],
-  [
-    "/lane",
-    "Pancake",
-    "I heard that bell jingling by a well. Cross the bridge towards the café.",
-    "Village Lane",
-    "A mitten beside the well",
-  ],
-  [
-    "/plaza",
-    "Boba",
-    "Those big snowy boots went towards the festival stage. Who’s hiding there?",
-    "Season’s Plaza",
-    "A pair of snowy boots",
-  ],
-];
+const Grotto = lazy(() => import("./Grotto.jsx"));
+
 function ClueArt({ index }) {
   return <span aria-hidden="true" className={"santa-clue find-" + index} />;
 }
-function Hunt({ record, update, travel, close }) {
+
+function Hunt({ record, close, page, fx }) {
   const [hint, setHint] = useState(false);
-  const n = record.step || 0;
-  if (n === clues.length)
-    return (
-      <div className="fest-talk">
-        <div className="snow-secret">
-          <span
-            className="santa-wave"
-            role="img"
-            aria-label="Santa waving and laughing"
-          />
-        </div>
-        <h3>Santa</h3>
-        <p>
-          “You found me, Ave! I was learning the steps for our surprise dance.
-          Will you save me a spot by the tree?”
-        </p>
-        <button onClick={() => update({ step: 0, tracking: false })}>
-          Play hide-and-seek again
-        </button>
-      </div>
+  const found = record.clues ?? [];
+  const picked = clues.findIndex((_, i) => page === "clue-" + i);
+  const next = clues.findIndex((_, i) => !found.includes(i));
+  const unlocked = record.done?.hunt;
+  const speaker =
+    clues[hint && next >= 0 ? next : picked >= 0 ? picked : 0].friend;
+  useEffect(() => {
+    if (picked >= 0) fx(unlocked ? "bell" : "crystal");
+  }, [picked, unlocked, fx]);
+  function guide(id) {
+    close();
+    window.dispatchEvent(
+      new CustomEvent("ave-walk", { detail: "station:" + id }),
     );
-  const [target, name, line, place] = clues[n];
+  }
   return (
     <div className="fest-talk">
-      <img alt="" src={"/world/" + name.toLowerCase() + "-close.webp"} />
-      <h3>
-        {name} · Clue {n + 1} of 3
+      <img
+        alt={speaker}
+        src={"/world/" + speaker.toLowerCase() + "-close.webp"}
+      />
+      <h3 role="status">
+        {picked >= 0
+          ? "Clue discovered! " + clues[picked].name
+          : unlocked
+            ? "Santa’s Grotto is open!"
+            : "Santa’s Grotto is locked"}
       </h3>
-      <p>“{line}”</p>
-      <div className="santa-track">
-        {clues.map((clue, i) =>
-          i < n ? (
-            <span key={i} aria-label={clue[4]} role="img">
-              <ClueArt index={i} />
-            </span>
-          ) : (
-            <ClueArt key={i} index={3} />
-          ),
-        )}
-      </div>
-      <p>Follow the snowy tracks. Can you spot what Santa left behind?</p>
-      <button
-        onClick={() => {
-          update({ tracking: true });
-          close();
-        }}
-      >
-        Start looking
-      </button>
-      <button onClick={() => setHint(true)}>Hint</button>
-      {hint && (
-        <p>
-          Try {place}.{" "}
-          <button
-            onClick={() => {
-              update({ tracking: true });
-              travel(target);
-            }}
+      <p aria-live="polite">
+        {speaker} says, “
+        {hint && next >= 0
+          ? clues[next].hint
+          : unlocked
+            ? "Santa’s busy in his North Pole workshop. Use the magic screen inside the grotto to call him!"
+            : picked >= 0
+              ? [
+                  "A bell from Santa’s sleigh! Can you hear it ringing?",
+                  "That’s Santa’s mitten. His hands must be chilly!",
+                  "Those snowy boots are just Santa’s size!",
+                ][picked]
+              : "Santa hid three clues around Season’s Plaza. Tap the glowing objects in any order to open his grotto!"}
+        ”
+      </p>
+      <div className={"santa-track" + (unlocked ? " all-found" : "")}>
+        {clues.map((clue, i) => (
+          <span
+            key={i}
+            role="img"
+            aria-label={found.includes(i) ? clue.name : "Not found"}
           >
-            Take me there
+            <ClueArt index={found.includes(i) ? i : 3} />
+          </span>
+        ))}
+      </div>
+      <strong aria-live="polite">
+        {found.length}/3 clues found ·{" "}
+        {
+          [
+            "Let’s explore!",
+            "Two clues remaining.",
+            "One more to find!",
+            "Santa’s Grotto is unlocked!",
+          ][found.length]
+        }
+      </strong>
+      {unlocked ? (
+        <>
+          <p>Look for the glowing door above the big Christmas tree.</p>
+          <button onClick={() => guide("grotto")}>
+            Walk to Santa’s Grotto
           </button>
-        </p>
+        </>
+      ) : (
+        <div>
+          <button onClick={close}>
+            {found.length ? "Keep exploring" : "Start looking"}
+          </button>
+          <button aria-expanded={hint} onClick={() => setHint(!hint)}>
+            Hint
+          </button>
+          {hint && (
+            <button onClick={() => guide("clue-" + next)}>
+              Show me the way
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
 }
 Hunt.handlesDialogue = true;
-function Trail({ record, path, open, update, complete, fx }) {
-  const clue = clues[record.step || 0];
-  if (
-    !record.tracking ||
-    !clue ||
-    !["/shop", "/lane", "/plaza", "/"].includes(path)
-  )
-    return null;
-  if (path !== clue[0])
-    return (
-      <button className="fest-trail" onClick={() => open("hunt")}>
-        <ClueArt index={3} /> Clue
-      </button>
-    );
+
+function Trail({ path, record, open }) {
+  if (path !== "/plaza") return null;
+  const label = record.done?.hunt
+    ? "Grotto open"
+    : (record.clues?.length || 0) + "/3 clues";
   return (
     <button
-      aria-label={clue[4]}
-      className={"fest-find clue" + (record.step || 0)}
-      onClick={() => {
-        fx?.("bell");
-        const step = (record.step || 0) + 1;
-        update({ step, tracking: false });
-        if (step === clues.length) complete("hunt");
-        open("hunt");
-      }}
+      className="fest-btn clue-count"
+      aria-label={"Search for Santa · " + label}
+      onClick={() => open("hunt")}
     >
       <ClueArt index={3} />
-      <ClueArt index={record.step || 0} />
+      {label}
     </button>
+  );
+}
+
+function GrottoEntrance({
+  record,
+  path,
+  close,
+  sound,
+  toggleSound,
+  fx,
+  update,
+}) {
+  const ref = useRef();
+  const [reduced, setReduced] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const allowed =
+    path === "/plaza" &&
+    record.done?.hunt &&
+    record.clues?.length === clues.length;
+  useEffect(() => {
+    if (!allowed) {
+      close();
+      return;
+    }
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setReduced(media.matches);
+    media.addEventListener("change", change);
+    const node = ref.current;
+    window.dispatchEvent(new Event("blur"));
+    node.showModal();
+    return () => {
+      media.removeEventListener("change", change);
+      node.close();
+    };
+  }, [allowed]);
+  if (!allowed) return null;
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Santa’s Grotto"
+      className="santa-room"
+      onCancel={close}
+    >
+      <Suspense
+        fallback={
+          <button className="fest-btn" onClick={close}>
+            Opening… Back to plaza
+          </button>
+        }
+      >
+        <Grotto
+          onExit={close}
+          delivered={!!record.airMail}
+          onDeliver={() => update({ airMail: true })}
+          sound={sound}
+          toggleSound={toggleSound}
+          fx={fx}
+          reduced={reduced}
+        />
+      </Suspense>
+    </dialog>
   );
 }
 const gifts = ["Orange", "Candy cane", "Bell", "Star"];
@@ -149,6 +202,19 @@ export default {
   windows: [["12-01", "12-31"]],
   priority: 10,
   theme: { scene: winterScene },
+  restore: restoreQuest,
+  station: resolveStation,
+  interiors: { grotto: GrottoEntrance },
+  encounters: Object.fromEntries(clues.map((_, i) => ["clue-" + i, Hunt])),
+  titles: Object.fromEntries(
+    clues.map((_, i) => ["clue-" + i, "Search for Santa"]),
+  ),
+  rewards: (record) =>
+    record?.airMail && (
+      <div className="air-mail-stamp">
+        <ClueArt index={0} /> North Pole Air Mail
+      </div>
+    ),
   stations: {
     centre: "tree",
     workshop: "toy",
@@ -159,7 +225,9 @@ export default {
   },
   decorate: (record) => ({
     tree: record.done?.tree,
-    found: !!record.done?.hunt,
+    clues: record.clues || [],
+    unlocked: !!record.done?.hunt,
+    found: !!record.airMail,
   }),
   giftMessage: "Bobby tucked it away for your stocking!",
   giftActivity: "stocking",
@@ -185,7 +253,7 @@ export default {
   Finale,
   gifts,
   intro:
-    "Ave, the lights are out and Santa’s missing! Help our friends in any order, then meet by the tree.",
+    "Santa is busy at the North Pole. Find three clues around the plaza to open his grotto! Help our friends in any order, then meet by the tree.",
   activities: [
     [
       "tree",

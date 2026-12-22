@@ -25,6 +25,7 @@ export const laneStops = [
   { name: "studio", x: 675, y: 256, label: "Author’s Studio", to: "/author" },
   { name: "post-office", x: 555, y: 510, label: "Post Office", to: "/links" },
   { x: 58, y: 379, label: "Adventure Square", to: "/" },
+  { x: 456, y: 399, label: "Season’s Plaza", to: "/plaza" },
 ];
 export const squareStops = [
   { x: 463, y: 232, to: "/shop", label: "Enter bookshop" },
@@ -40,8 +41,9 @@ export const squareStops = [
 ];
 // Keep the walking and camera coordinates continuous. Only lookups wrap.
 export const laneOrigin = 768;
-export const plazaOrigin = 2 * laneOrigin;
-export const worldWidth = 3 * laneOrigin;
+// The courtyard uses its own finite coordinate system.
+export const plazaOrigin = 0;
+export const worldWidth = 2 * laneOrigin;
 export const worldHeight = 624;
 export const wrap = (n, size) => n - Math.floor(n / size) * size;
 export const nearest = (value, reference, size) =>
@@ -133,7 +135,7 @@ export const isStreet = (path) =>
   path === "/" || path === "/lane" || path === "/plaza";
 export function doorstep(path) {
   const s = outdoorStops.find(
-    (s) => s.to === path && !s.book && !isStreet(s.to),
+    (s) => s.to === path && !s.book && (!isStreet(s.to) || s.to === "/plaza"),
   );
   return s && { district: s.district, x: s.x, y: s.y + 43, row: 0 };
 }

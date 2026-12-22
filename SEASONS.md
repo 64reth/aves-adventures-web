@@ -1,6 +1,6 @@
 # Releasing a celebration
 
-The plaza is the third district on the continuous outdoor canvas. Its permanent map entry, paths, stations and collision footprints live in village.js, World.jsx and plaza.js. Keep the neutral garden usable between events. The existing Pages pipeline builds the /plaza/ route with https://avesadventures.com/plaza/ as its public address.
+The plaza is an enclosed courtyard off Village Lane. The two ordinary streets still loop. The independent courtyard bounds, cached perimeter and single gate live in courtyard.js. Packs may supply their own scene edge colours, forest filter, veil and gate artwork. Its permanent map entry, paths, stations and collision footprints live in village.js, World.jsx and plaza.js. Keep the neutral garden usable between events. The existing Pages pipeline builds the /plaza/ route with https://avesadventures.com/plaza/ as its public address.
 
 ## Create a pack
 
@@ -38,3 +38,11 @@ Use theme.scene to supply a renderer with these members.
 | weather(context, dx, dy, seconds) | Draw particles inside each visible copy. Zero time gives a still scene for reduced motion. |
 
 The default garden uses the permanent renderer when no scene is active. Packs may provide badge, emblem and giftArt visuals and style their own data-pack selectors. Preserve activity IDs, progress keys and entry routes between art revisions.
+
+## Christmas courtyard • review build 2
+
+The pack maps stations to activities or clues. The station resolver records each unique clue once. Restore normalises the old step count and honours completed hunts. The interior guard also checks the restored clue count and current district. Pack or route changes close the dialog. Interior components own their renderer and exit controls.
+
+Completing the hunt is independent of Air Mail. Only the airMail flag persists after delivery. Keep wish text in component state, never pass it to the passport, sound, log, network, exported certificate or cinematic. The North Pole call uses two bundled fixed recordings generated locally using Kokoro-82M (bm_george), with timed caption and mouth data in santaScript.js. No voice service runs in the browser. Cabin and flight backgrounds are original generated pixel art. The call uses the existing Santa atlas.
+
+Run node --test src/season/*.test.js for calendar, progress migration and clue order checks. On a fresh profile try the lock before and after the hunt, send with sound disabled, replay with reduced motion and revisit from the map after reloading.

@@ -60,7 +60,10 @@ export default function App() {
     if (isStreet(to)) enterStreet((v) => v + 1);
 
     const state =
-      !fast && doorstep(from)?.district === to ? { door: from } : {};
+      !fast &&
+      (doorstep(from)?.district === to || (from === "/lane" && to === "/plaza"))
+        ? { door: from }
+        : {};
     if (to !== from) history.pushState(state, "", to);
     else history.replaceState(state, "", to);
     change(to);
@@ -131,7 +134,7 @@ export default function App() {
           {(room || isStreet(path) || path === "/shop") && (
             <TrailBook path={path} journal={journal} />
           )}
-          <Wayfinder path={path} go={go} />
+          <Wayfinder path={path} go={go} scene={festival.theme.scene} />
           <Immersion />
           <button
             className="sound"
@@ -173,7 +176,7 @@ export default function App() {
           <Library path={path} go={go} />
         )}
       </main>
-      <Festival {...festival} />
+      <Festival {...festival} toggleSound={onSound} />
     </div>
   );
 }
