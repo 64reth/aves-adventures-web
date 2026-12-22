@@ -154,3 +154,18 @@
 .hideaway .story-medal [hidden] {
   display: none;
 }
+
+.room-status:not(:empty) {
+  position: absolute;
+  z-index: 3;
+  top: calc(62px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 30rem);
+  padding: 6px 12px;
+  background: #fff3d0;
+  color: #54273c;
+  border-radius: 12px;
+  pointer-events: none;
+  text-align: center;
+}

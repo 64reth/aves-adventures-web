@@ -1,6 +1,12 @@
 import React, { Suspense, useEffect, useState, useRef } from "react";
 import { packs } from "./packs";
-import { activePacks, civilDate, readPassport, savePassport } from "./calendar";
+import {
+  activePacks,
+  civilDate,
+  untilMidnight,
+  readPassport,
+  savePassport,
+} from "./calendar";
 import "./festival.css";
 
 const options = new URLSearchParams(import.meta.env.DEV ? location.search : "");
@@ -20,13 +26,17 @@ export function useSeasons(path, go, sound) {
     options.has("event") || options.has("date"),
   );
   useEffect(() => {
-    if (page) return;
-    const refresh = () => tick(today());
+    if (page || options.has("date") || options.has("event")) return;
+    let timer;
+    const refresh = () => {
+      clearTimeout(timer);
+      tick(today());
+      timer = setTimeout(refresh, untilMidnight() + 50);
+    };
     refresh();
-    const timer = setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [page]);

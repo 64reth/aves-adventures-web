@@ -723,8 +723,15 @@ export function roomScene(stage, room, choose, preview) {
   window.addEventListener("keyup", up);
   window.addEventListener("blur", reset);
   canvas.addEventListener("pointerdown", tap);
-  loadCast(["ave", actor, ...(id === "bakery" ? ["cake"] : [])]).finally(() => {
-    if (!stopped) frame = requestAnimationFrame(paint);
-  });
+  loadCast(["ave", actor, ...(id === "bakery" ? ["cake"] : [])])
+    .catch(() => {
+      if (!stopped) {
+        stage.querySelector(".room-status").textContent =
+          "Some characters could not load. You can still play or reload to try again.";
+      }
+    })
+    .then(() => {
+      if (!stopped) frame = requestAnimationFrame(paint);
+    });
   return api;
 }

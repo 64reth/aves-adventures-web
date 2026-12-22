@@ -19,13 +19,24 @@ export const castIds = [
   "pancake",
   "taco",
 ];
+async function decodeSheet(name) {
+  const image = atlas(name);
+  try {
+    await image.decode();
+  } catch {
+    // A cancelled WebKit request can leave a broken image in the shared cache.
+    // Keep any replacement that another room has already requested.
+    if (sheets.get(name) === image) sheets.delete(name);
+    await atlas(name).decode();
+  }
+}
 export function loadCast(ids = castIds) {
   return Promise.all(
     ids.flatMap((id) =>
       ["boba", "pancake", "taco"].includes(id)
         ? []
-        : (id === "ave" ? ["ave", "ave-idle"] : ["cast-" + id]).map((name) =>
-            atlas(name).decode(),
+        : (id === "ave" ? ["ave", "ave-idle"] : ["cast-" + id]).map(
+            decodeSheet,
           ),
     ),
   );

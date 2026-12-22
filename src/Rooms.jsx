@@ -72,6 +72,7 @@ function Visit({ room, go, journal }) {
         <img alt="" src={"/world/" + room.id + ".png"} />
         {room.title}
       </h1>
+      <div className="room-status" role="status" />
       <div className="room-floor">
         <canvas
           tabIndex={0}

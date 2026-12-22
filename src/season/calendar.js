@@ -10,6 +10,17 @@ export function civilDate(now = new Date()) {
   );
   return [fields.year, fields.month, fields.day].join("-");
 }
+// London midnight falls at 23:00 UTC during BST and 00:00 UTC during GMT.
+// Test the target date, since the offset can change during the current day.
+export function untilMidnight(now = new Date()) {
+  const today = civilDate(now);
+  const utc = Date.parse(today + "T00:00:00Z");
+  const summer = utc + 23 * 3600000;
+  const next =
+    civilDate(new Date(summer)) === today ? summer + 3600000 : summer;
+  return next - now.getTime();
+}
+
 export function activePacks(packs, date, preview) {
   const selected = packs.filter((pack) => {
     if (preview) return pack.id === preview;

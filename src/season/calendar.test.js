@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   activePacks,
   civilDate,
+  untilMidnight,
   readPassport,
   savePassport,
 } from "./calendar.js";
@@ -36,4 +37,14 @@ test("passport roundtrip and corruption recovery", () => {
   assert.deepEqual(readPassport(storage), events);
   assert.equal(map.get("ave-sound"), "yes");
   assert.deepEqual(readPassport({ getItem: () => "{" }), {});
+});
+
+test("schedule once at the next London midnight including clock changes", () => {
+  for (const [at, hours] of [
+    ["2026-03-29T00:00Z", 23],
+    ["2026-10-24T23:00Z", 25],
+    ["2026-12-31T23:00Z", 1],
+    ["2026-06-01T22:30Z", 0.5],
+  ])
+    assert.equal(untilMidnight(new Date(at)), hours * 3600000);
 });
