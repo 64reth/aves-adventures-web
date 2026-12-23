@@ -47,6 +47,8 @@ export default function Grotto({
   fx,
   onExit,
   onDeliver,
+  introduced,
+  onIntro,
   delivered,
 }) {
   const [page, visit] = useState("room"),
@@ -54,7 +56,7 @@ export default function Grotto({
     [paper, setPaper] = useState("Vanilla"),
     [colour, setColour] = useState("Berry"),
     [decor, setDecor] = useState([]);
-  const position = useRef({ id: "ave", x: 400, y: 469 }),
+  const position = useRef({ id: "ave", x: introduced ? 400 : 305, y: 443 }),
     root = useRef(null);
   const wishes = items.filter((s) => s.trim());
   const arrive = useCallback(() => {
@@ -139,7 +141,12 @@ export default function Grotto({
       {room ? (
         <>
           <strong>Santa’s Grotto</strong>
-          <Cabin visit={visit} position={position} reduced={reduced} />
+          <Cabin
+            introduced={introduced}
+            visit={visit}
+            position={position}
+            reduced={reduced}
+          />
         </>
       ) : page === "flight" ? (
         <Flight {...{ fx, reduced, marks, arrive }} />
@@ -148,6 +155,8 @@ export default function Grotto({
           {page === "call" && (
             <SantaCall
               phase="call"
+              introduced={introduced}
+              onIntro={onIntro}
               sound={sound}
               reduced={reduced}
               onWrite={() => visit("edit")}

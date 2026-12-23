@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { drawCast, loadCast } from "../cast";
 import { roomScale } from "../space";
 
+const aveScale = 1.45;
 const stations = [
   [178, "Call Santa", "call"],
   [601, "Write wishes", "edit"],
@@ -9,13 +10,14 @@ const stations = [
 ];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export default function Cabin({ visit, reduced, position }) {
+export default function Cabin({ visit, reduced, position, introduced }) {
+  const available = introduced ? stations : stations.slice(0, 1);
   const ref = useRef(null),
     destination = useRef(null);
-  function walk(x, y = 380, action) {
+  function walk(x, y = 395, action) {
     destination.current = {
-      x: clamp(x, 39, 761),
-      y: clamp(y, 362, 502),
+      x: clamp(x, 50, 750),
+      y: clamp(y, 375, 493),
       action,
     };
   }
@@ -47,8 +49,8 @@ export default function Cabin({ visit, reduced, position }) {
       destination.current = null;
       keys.add(e.key);
       if (e.key === " ")
-        for (const [x, , action] of stations)
-          if (Math.abs(x - ave.x) < 68 && ave.y < 430) visit(action);
+        for (const [x, , action] of available)
+          if (Math.abs(x - ave.x) <= 69 && ave.y < 451) visit(action);
     }
     function tap(e) {
       const r = canvas.getBoundingClientRect(),
@@ -56,9 +58,9 @@ export default function Cabin({ visit, reduced, position }) {
         y = ((e.clientY - r.top) * 533) / r.height;
       canvas.focus();
       if (y < 330) {
-        for (const [sx, , action] of stations)
+        for (const [sx, , action] of available)
           if (Math.abs(x - sx) < (sx === 740 ? 55 : 86))
-            return walk(sx, 380, action);
+            return walk(sx, 395, action);
       }
       walk(x, y);
     }
@@ -85,8 +87,8 @@ export default function Cabin({ visit, reduced, position }) {
       }
       ave.moving = d > 0;
       const step = Math.min(target ? d : Infinity, dt * 234) / (d || 1);
-      ave.x = clamp(ave.x + dx * step, 39, 761);
-      ave.y = clamp(ave.y + dy * step, 362, 502);
+      ave.x = clamp(ave.x + dx * step, 50, 750);
+      ave.y = clamp(ave.y + dy * step, 375, 493);
       if (d) {
         ave.row =
           Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0;
@@ -113,7 +115,10 @@ export default function Cabin({ visit, reduced, position }) {
         c.globalAlpha = 1;
         c.globalCompositeOperation = "source-over";
       }
-      drawCast(c, ave, t);
+      // Scale around the feet so the shadow stays on the floor.
+      c.translate(ave.x, ave.y);
+      c.scale(aveScale, aveScale);
+      drawCast(c, { ...ave, x: 0, y: 0 }, t);
       c.restore();
       frame = requestAnimationFrame(paint);
     }
@@ -129,7 +134,7 @@ export default function Cabin({ visit, reduced, position }) {
       window.removeEventListener("blur", blur);
       canvas.removeEventListener("pointerdown", tap);
     };
-  }, [visit, reduced, position]);
+  }, [visit, reduced, position, introduced]);
   return (
     <>
       <div className="np-scene">
@@ -137,15 +142,20 @@ export default function Cabin({ visit, reduced, position }) {
           ref={ref}
           height="533"
           tabIndex={0}
-          aria-label="Explore with arrows or tap. Phone on left, desk and postbox on right. Press Space nearby."
+          aria-label={
+            introduced
+              ? "Explore with arrows or tap. Phone on left, desk and postbox on right. Press Space nearby."
+              : "Call Santa at the glowing screen on the left."
+          }
         />
       </div>
       <div className="np-actions">
-        {stations.map(([x, label, action]) => (
+        {!introduced && <span>← Try the glowing screen</span>}
+        {available.map(([x, label, action]) => (
           <button
             key={x}
             className="fest-btn"
-            onClick={() => walk(x, 380, action)}
+            onClick={() => walk(x, 395, action)}
           >
             {label}
           </button>

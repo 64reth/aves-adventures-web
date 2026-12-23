@@ -175,6 +175,8 @@ function GrottoEntrance({
       >
         <Grotto
           onExit={close}
+          introduced={record.santaIntro === true}
+          onIntro={() => update({ santaIntro: true })}
           delivered={!!record.airMail}
           onDeliver={() => update({ airMail: true })}
           sound={sound}

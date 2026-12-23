@@ -21,7 +21,9 @@ function Santa({ pose, reduced, level }) {
     </div>
   );
 }
-function Greeting({ phase, sound, reduced, onWrite }) {
+function Greeting({ phase, sound, reduced, onWrite, introduced, onIntro }) {
+  const finish = useRef(onIntro);
+  finish.current = onIntro;
   const player = useRef(null);
   const [time, setTime] = useState(0);
   const [take, replay] = useState(0);
@@ -37,6 +39,17 @@ function Greeting({ phase, sound, reduced, onWrite }) {
       elapsed = 0,
       previous = performance.now();
     let silent = !sound;
+    function complete() {
+      if (disposed) return;
+      cancelAnimationFrame(frame);
+      if (call && !introduced) finish.current?.();
+    }
+    function captions() {
+      silent = true;
+      setBlocked(true);
+    }
+    audio.addEventListener("ended", complete);
+    audio.addEventListener("error", captions);
     setTime(0);
     setBlocked(false);
     audio.currentTime = 0;
@@ -57,8 +70,8 @@ function Greeting({ phase, sound, reduced, onWrite }) {
         setTime(Math.floor(elapsed * 20) / 20);
       }
       previous = now;
-      if (elapsed < duration && !audio.ended)
-        frame = requestAnimationFrame(tick);
+      if (silent && elapsed >= duration) complete();
+      else if (!audio.ended || silent) frame = requestAnimationFrame(tick);
     }
     function visibility() {
       previous = performance.now();
@@ -70,11 +83,13 @@ function Greeting({ phase, sound, reduced, onWrite }) {
     frame = requestAnimationFrame(tick);
     return () => {
       disposed = true;
+      audio.removeEventListener("ended", complete);
+      audio.removeEventListener("error", captions);
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", visibility);
       audio.pause();
     };
-  }, [take, sound, duration]);
+  }, [take, sound, duration, call]);
   const t = time - intro;
   const line = lines.filter((l) => l.start <= t).at(-1);
   const mouth = Number(levels[Math.floor(t / 0.06)] || 0);
@@ -113,7 +128,10 @@ function Greeting({ phase, sound, reduced, onWrite }) {
         >
           {blocked ? "Play voice" : "Replay"}
         </button>
-        {call && (
+        {call && introduced && (
+          <div role="status">Desk and postbox unlocked!</div>
+        )}
+        {call && introduced && (
           <button type="button" className="fest-btn" onClick={onWrite}>
             Write my wishes
           </button>
@@ -122,7 +140,14 @@ function Greeting({ phase, sound, reduced, onWrite }) {
     </div>
   );
 }
-export default function SantaCall({ phase, sound, reduced, onWrite }) {
+export default function SantaCall({
+  phase,
+  sound,
+  reduced,
+  onWrite,
+  introduced,
+  onIntro,
+}) {
   if (phase === "waiting")
     return (
       <div className={"nick-wait" + (reduced ? " nick-quiet" : "")}>
@@ -132,5 +157,10 @@ export default function SantaCall({ phase, sound, reduced, onWrite }) {
         <span>Santa · Take your time!</span>
       </div>
     );
-  return <Greeting key={phase} {...{ phase, sound, reduced, onWrite }} />;
+  return (
+    <Greeting
+      key={phase}
+      {...{ phase, sound, reduced, onWrite, introduced, onIntro }}
+    />
+  );
 }
